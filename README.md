@@ -71,8 +71,8 @@ engine cannot compile, or SHACL-AF input it cannot execute, such as an
 
 ## Literals and regular expressions
 
-- **Ordering** (`sh:minInclusive` and its siblings, `sh:lessThan`): numeric literals of any XSD numeric type compare by value, `xsd:dateTime` and `xsd:date` on the timeline (a value with a timezone and one without are comparable only when more than 14 hours apart, as XSD specifies), `xsd:string` by code point. Other datatypes (`xsd:time`, durations, `gYear`, …) are not ordered, so a range constraint on them reports a violation.
-- **`sh:datatype`** rejects a literal whose lexical form is ill-formed for the XSD numeric and boolean types, `xsd:dateTime` and `xsd:date`. Other datatypes are checked by IRI only.
+- **Ordering** (`sh:minInclusive` and its siblings, `sh:lessThan`): numeric literals of any XSD numeric type compare by value (integers by their digits, at any size; anything involving a decimal or a float as 64-bit floats), `xsd:dateTime` and `xsd:date` on the timeline (a value with a timezone and one without are comparable only when more than 14 hours apart, as XSD specifies), `xsd:string` by code point. Other datatypes (`xsd:time`, durations, `gYear`, …) are not ordered, so a range constraint on them reports a violation.
+- **`sh:datatype`** rejects a literal whose lexical form is ill-formed, by the datatype's XSD grammar exactly: the numeric types (integer types with their value ranges), `xsd:boolean`, `xsd:dateTime`, `xsd:dateTimeStamp`, `xsd:date`, `xsd:time`, `xsd:duration`, `xsd:yearMonthDuration`, `xsd:dayTimeDuration`, the `gYear` family, `xsd:hexBinary` and `xsd:base64Binary`. Whitespace around a value is not trimmed, so `" 42"^^xsd:integer` is ill-formed. Other datatypes are checked by IRI only.
 - **`sh:pattern`** uses POSIX extended regular expressions (a vendored engine, the same on every platform), not the XPath dialect SHACL names; most everyday patterns are the same in both. `sh:flags` supports `i` and `s`; any other flag is an error (exit 2).
 
 ## SHACL Advanced Features

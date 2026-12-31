@@ -144,6 +144,57 @@ fn pattern_matches_code_points() {
     }
 }
 
+/// sh:datatype checks the lexical form against the datatype's XSD grammar
+/// (#21): the datatype IRI matching is not enough.
+#[test]
+fn datatype_rejects_ill_formed_lexical_forms() {
+    let arena = Arena::new(4 * 1024 * 1024);
+    let mut data = IndexedGraph::new(&arena);
+    let mut shapes = IndexedGraph::new(&arena);
+
+    let rdf_type = arena.make_iri(&format!("{RDF}type"));
+    let shape = arena.make_iri(&format!("{EX}EventShape"));
+    let event = arena.make_iri(&format!("{EX}Event"));
+    shapes.add_triple(arena.make_triple(shape, rdf_type, arena.make_iri(&format!("{SH}NodeShape"))));
+    shapes.add_triple(arena.make_triple(shape, arena.make_iri(&format!("{SH}targetClass")), event));
+
+    // (property, datatype, well-formed value, ill-formed value)
+    let cases = [
+        ("start", "time", "12:30:00", "32:99:00"),
+        ("elapsed", "duration", "PT1H", "nonsense"),
+        ("score", "double", "1e5", "1e"),
+        ("count", "integer", "42", " 42"),
+    ];
+    let good = arena.make_iri(&format!("{EX}good"));
+    let bad = arena.make_iri(&format!("{EX}bad"));
+    data.add_triple(arena.make_triple(good, rdf_type, event));
+    data.add_triple(arena.make_triple(bad, rdf_type, event));
+    for (i, (property, datatype, valid, invalid)) in cases.iter().enumerate() {
+        let prop = arena.make_blank(i as i64 + 1);
+        let path = arena.make_iri(&format!("{EX}{property}"));
+        let dt = format!("{XSD}{datatype}");
+        shapes.add_triple(arena.make_triple(shape, arena.make_iri(&format!("{SH}property")), prop));
+        shapes.add_triple(arena.make_triple(prop, arena.make_iri(&format!("{SH}path")), path));
+        shapes.add_triple(arena.make_triple(prop, arena.make_iri(&format!("{SH}datatype")), arena.make_iri(&dt)));
+        data.add_triple(arena.make_triple(good, path, arena.make_literal(valid, Some(&dt), None)));
+        data.add_triple(arena.make_triple(bad, path, arena.make_literal(invalid, Some(&dt), None)));
+    }
+
+    match validate(&arena, &data, &shapes) {
+        ValidatorResult::Success(report) => {
+            assert_eq!(report.results.len(), cases.len(), "one result per ill-formed literal");
+            for result in &report.results {
+                assert!(
+                    matches!(&result.focus_node, snarl::Term::Iri(v) if v.ends_with("bad")),
+                    "only ex:bad should violate, got: {:?}",
+                    result.focus_node
+                );
+            }
+        }
+        ValidatorResult::Error(msg) => panic!("unexpected error: {}", msg),
+    }
+}
+
 #[test]
 fn conforming_data() {
     let arena = Arena::new(4 * 1024 * 1024);

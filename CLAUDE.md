@@ -20,7 +20,7 @@ src/                    Library source
   target.slop           Target resolution
   report.slop           Report construction + serialization
   af-vocab.slop         SHACL-AF / SHACL 1.2 vocabulary and the Core constraint-component IRIs (interim; belongs in slop-rdf vocab)
-  literal-order.slop    Literal ordering and lexical validity: derived integer types, dateTime, date, strings (interim; belongs in slop-rdf xsd)
+  literal-order.slop    Literal ordering (derived integer types, dateTime, date, strings) and lexical validity by XSD grammar for sh:datatype (interim; belongs in slop-rdf xsd)
   node-expr.slop        Node expression evaluation (AF section 6, 1.2 overlap)
   rules.slop            sh:TripleRule inference stage, run before validation
   constraints/          One file per constraint group

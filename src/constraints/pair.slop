@@ -188,7 +188,7 @@
                                  (value-nodes (List Term)) (other-path ShaclPath)
                                  (path (Option ShaclPath)) (shape-id Term)
                                  (severity Severity) (message (Option String)))
-    (@intent "Check sh:lessThanOrEquals constraint: each value must be <= each value of other path")
+    (@intent "Check sh:lessThanOrEquals constraint: each value must be <= each value of other path. A pair that cannot be compared is a result, as for sh:lessThan (SHACL 4.5.4).")
     (@spec ((Arena SnarlDataGraph Term (List Term) ShaclPath (Option ShaclPath) Term Severity (Option String))
             -> (List ValidationResult)))
     (@alloc arena)
@@ -197,7 +197,8 @@
       (== (== (list-len $result) 0)
         (forall (v value-nodes)
           (forall (o (resolve-path arena data-graph focus-node other-path))
-            (!= (literal-compare arena v o) xsd-compare-greater)))))
+            (or (== (literal-compare arena v o) xsd-compare-less)
+                (== (literal-compare arena v o) xsd-compare-equal))))))
     (@example (arena (fixture-g-focus-p2-a arena) (make-iri arena EX_FOCUS) (fixture-term-list-a arena) (union-new ShaclPath path-predicate (make-iri arena EX_P2)) (none) (make-iri arena EX_SHAPE) severity-violation (none))
       ;; Tests lessThanOrEquals comparison between value nodes and other-path values
       )
@@ -206,18 +207,19 @@
       (for-each (v value-nodes)
         (for-each (o other-values)
           (let ((cmp (literal-compare arena v o)))
-            ;; v must be <= o; if v > o, create violation
+            ;; v must be <= o: a result if v > o, and if the two cannot be
+            ;; compared, which used to pass
             (match cmp
-              (xsd-compare-greater
-                (list-push results
-                  (record-new ValidationResult
-                    (focus-node focus-node)
-                    (result-path path)
-                    (value (some v))
-                    (source-shape shape-id)
-                    (source-constraint-component SHACL_LESS_THAN_OR_EQUALS_CONSTRAINT_COMPONENT)
-                    (severity severity)
-                    (message message))))
-              (_ (do))))))
+              (xsd-compare-less (do))
+              (xsd-compare-equal (do))
+              (_ (list-push results
+                   (record-new ValidationResult
+                     (focus-node focus-node)
+                     (result-path path)
+                     (value (some v))
+                     (source-shape shape-id)
+                     (source-constraint-component SHACL_LESS_THAN_OR_EQUALS_CONSTRAINT_COMPONENT)
+                     (severity severity)
+                     (message message))))))))
       results)
     :c-name "snarl_check_less_than_or_equals"))

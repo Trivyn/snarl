@@ -162,11 +162,11 @@ snarl_target_TargetCache snarl_target_target_cache_create(slop_arena* arena) {
 }
 
 snarl_target_TermList snarl_target_resolve_target_class_cached(slop_arena* arena, snarl_data_graph_SnarlDataGraph data_graph, snarl_target_TargetCache cache, slop_rdf_rdf_Term class_term) {
-    __auto_type _mv_263 = ({ void* _ptr = slop_map_get(cache.target_classes, &(class_term)); _ptr ? (slop_option_snarl_target_TermList){ .has_value = true, .value = *(snarl_target_TermList*)_ptr } : (slop_option_snarl_target_TermList){ .has_value = false }; });
-    if (_mv_263.has_value) {
-        __auto_type cached = _mv_263.value;
+    __auto_type _mv_261 = ({ void* _ptr = slop_map_get(cache.target_classes, &(class_term)); _ptr ? (slop_option_snarl_target_TermList){ .has_value = true, .value = *(snarl_target_TermList*)_ptr } : (slop_option_snarl_target_TermList){ .has_value = false }; });
+    if (_mv_261.has_value) {
+        __auto_type cached = _mv_261.value;
         return cached;
-    } else if (!_mv_263.has_value) {
+    } else if (!_mv_261.has_value) {
         {
             snarl_target_TermList resolved = snarl_resolve_target_class(arena, data_graph, class_term);
             ({ snarl_target_TermList _val = resolved; slop_map_put(NULL, cache.target_classes, &(class_term), &_val, sizeof(_val)); });
@@ -288,11 +288,11 @@ slop_list_slop_rdf_rdf_Term snarl_target_collect_class_constraints(slop_arena* a
                     __auto_type _coll = ns.constraints;
                     for (size_t _i = 0; _i < _coll.len; _i++) {
                         __auto_type constraint = _coll.data[_i];
-                        __auto_type _mv_275 = constraint;
-                        switch (_mv_275.tag) {
+                        __auto_type _mv_273 = constraint;
+                        switch (_mv_273.tag) {
                             case snarl_types_Constraint_con_class:
                             {
-                                __auto_type class_term = _mv_275.data.con_class;
+                                __auto_type class_term = _mv_273.data.con_class;
                                 if (!(slop_map_has(seen, &(class_term)))) {
                                     ({ slop_map_put(NULL, seen, &(class_term), NULL, 0); });
                                     ({ __auto_type _lst_p = &(classes); __auto_type _item = (class_term); if (_lst_p->len >= _lst_p->cap) { _lst_p->data = (__typeof__(_lst_p->data))slop_list_grow_raw(_lst_p->arena, _lst_p->data, &_lst_p->cap, _lst_p->len, sizeof(*_lst_p->data)); } _lst_p->data[_lst_p->len++] = _item; (void)0; });
@@ -313,11 +313,11 @@ slop_list_slop_rdf_rdf_Term snarl_target_collect_class_constraints(slop_arena* a
                             __auto_type _coll = ps.constraints;
                             for (size_t _i = 0; _i < _coll.len; _i++) {
                                 __auto_type constraint = _coll.data[_i];
-                                __auto_type _mv_278 = constraint;
-                                switch (_mv_278.tag) {
+                                __auto_type _mv_276 = constraint;
+                                switch (_mv_276.tag) {
                                     case snarl_types_Constraint_con_class:
                                     {
-                                        __auto_type class_term = _mv_278.data.con_class;
+                                        __auto_type class_term = _mv_276.data.con_class;
                                         if (!(slop_map_has(seen, &(class_term)))) {
                                             ({ slop_map_put(NULL, seen, &(class_term), NULL, 0); });
                                             ({ __auto_type _lst_p = &(classes); __auto_type _item = (class_term); if (_lst_p->len >= _lst_p->cap) { _lst_p->data = (__typeof__(_lst_p->data))slop_list_grow_raw(_lst_p->arena, _lst_p->data, &_lst_p->cap, _lst_p->len, sizeof(*_lst_p->data)); } _lst_p->data[_lst_p->len++] = _item; (void)0; });
@@ -342,11 +342,11 @@ slop_list_slop_rdf_rdf_Term snarl_target_collect_class_constraints(slop_arena* a
                     __auto_type _coll = ps.constraints;
                     for (size_t _i = 0; _i < _coll.len; _i++) {
                         __auto_type constraint = _coll.data[_i];
-                        __auto_type _mv_281 = constraint;
-                        switch (_mv_281.tag) {
+                        __auto_type _mv_279 = constraint;
+                        switch (_mv_279.tag) {
                             case snarl_types_Constraint_con_class:
                             {
-                                __auto_type class_term = _mv_281.data.con_class;
+                                __auto_type class_term = _mv_279.data.con_class;
                                 if (!(slop_map_has(seen, &(class_term)))) {
                                     ({ slop_map_put(NULL, seen, &(class_term), NULL, 0); });
                                     ({ __auto_type _lst_p = &(classes); __auto_type _item = (class_term); if (_lst_p->len >= _lst_p->cap) { _lst_p->data = (__typeof__(_lst_p->data))slop_list_grow_raw(_lst_p->arena, _lst_p->data, &_lst_p->cap, _lst_p->len, sizeof(*_lst_p->data)); } _lst_p->data[_lst_p->len++] = _item; (void)0; });
@@ -394,22 +394,22 @@ snarl_target_ClassIndex snarl_target_build_class_index(slop_arena* arena, snarl_
 }
 
 uint8_t snarl_target_class_index_has_class(snarl_target_ClassIndex index, slop_rdf_rdf_Term class_term) {
-    __auto_type _mv_287 = ({ void* _ptr = slop_map_get(index.entry_map, &(class_term)); _ptr ? (slop_option_map_ptr){ .has_value = true, .value = *(slop_map**)_ptr } : (slop_option_map_ptr){ .has_value = false }; });
-    if (_mv_287.has_value) {
-        __auto_type _ = _mv_287.value;
+    __auto_type _mv_285 = ({ void* _ptr = slop_map_get(index.entry_map, &(class_term)); _ptr ? (slop_option_map_ptr){ .has_value = true, .value = *(slop_map**)_ptr } : (slop_option_map_ptr){ .has_value = false }; });
+    if (_mv_285.has_value) {
+        __auto_type _ = _mv_285.value;
         return 1;
-    } else if (!_mv_287.has_value) {
+    } else if (!_mv_285.has_value) {
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_target_class_index_has_instance(snarl_target_ClassIndex index, slop_rdf_rdf_Term node, slop_rdf_rdf_Term class_term) {
-    __auto_type _mv_289 = ({ void* _ptr = slop_map_get(index.entry_map, &(class_term)); _ptr ? (slop_option_map_ptr){ .has_value = true, .value = *(slop_map**)_ptr } : (slop_option_map_ptr){ .has_value = false }; });
-    if (_mv_289.has_value) {
-        __auto_type instances = _mv_289.value;
+    __auto_type _mv_287 = ({ void* _ptr = slop_map_get(index.entry_map, &(class_term)); _ptr ? (slop_option_map_ptr){ .has_value = true, .value = *(slop_map**)_ptr } : (slop_option_map_ptr){ .has_value = false }; });
+    if (_mv_287.has_value) {
+        __auto_type instances = _mv_287.value;
         return slop_map_has(instances, &(node));
-    } else if (!_mv_289.has_value) {
+    } else if (!_mv_287.has_value) {
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -426,9 +426,9 @@ slop_list_slop_rdf_rdf_Term snarl_target_find_subclasses(slop_arena* arena, snar
         (void)(({ __auto_type _lst_p = &(queue); __auto_type _item = (class_term); if (_lst_p->len >= _lst_p->cap) { _lst_p->data = (__typeof__(_lst_p->data))slop_list_grow_raw(_lst_p->arena, _lst_p->data, &_lst_p->cap, _lst_p->len, sizeof(*_lst_p->data)); } _lst_p->data[_lst_p->len++] = _item; (void)0; }));
         (void)(({ slop_map_put(NULL, visited, &(class_term), NULL, 0); }));
         while (qi < ((int64_t)((queue).len))) {
-            __auto_type _mv_292 = ({ __auto_type _lst = queue; size_t _idx = (size_t)qi; slop_option_slop_rdf_rdf_Term _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
-            if (_mv_292.has_value) {
-                __auto_type current = _mv_292.value;
+            __auto_type _mv_290 = ({ __auto_type _lst = queue; size_t _idx = (size_t)qi; slop_option_slop_rdf_rdf_Term _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
+            if (_mv_290.has_value) {
+                __auto_type current = _mv_290.value;
                 ({ __auto_type _lst_p = &(result); __auto_type _item = (current); if (_lst_p->len >= _lst_p->cap) { _lst_p->data = (__typeof__(_lst_p->data))slop_list_grow_raw(_lst_p->arena, _lst_p->data, &_lst_p->cap, _lst_p->len, sizeof(*_lst_p->data)); } _lst_p->data[_lst_p->len++] = _item; (void)0; });
                 {
                     __auto_type subs = snarl_data_graph_subjects(arena, data_graph, subclass_pred, current);
@@ -443,7 +443,7 @@ slop_list_slop_rdf_rdf_Term snarl_target_find_subclasses(slop_arena* arena, snar
                         }
                     }
                 }
-            } else if (!_mv_292.has_value) {
+            } else if (!_mv_290.has_value) {
             }
             qi = (qi + 1);
         }

@@ -354,6 +354,21 @@
     (@spec ((Arena) -> Bool))
     (assert-has-violations arena "fixtures/datatype-violation.ttl"))
 
+  (fn test-datatype-lexical-valid ((arena Arena))
+    (@intent "Test sh:datatype accepts every well-formed lexical form (#21): the numeric types at their range limits, boolean, the date, time, duration and gYear families, hexBinary and base64Binary, and any form of a datatype snarl does not check")
+    (@spec ((Arena) -> Bool))
+    (assert-conforms arena "fixtures/datatype-lexical-valid.ttl"))
+
+  (fn test-datatype-lexical-invalid ((arena Arena))
+    (@intent "Test sh:datatype rejects every ill-formed lexical form of a checked datatype (#21), one result per literal: the issue's \"32:99:00\"^^xsd:time and \"nonsense\"^^xsd:duration, numbers that only start well-formed (\"1e\", \"4 2\", \"0x10\", \"inf\"), surrounding whitespace, out-of-range integers, and malformed date, time, duration, gYear-family and binary forms")
+    (@spec ((Arena) -> Bool))
+    (assert-violations arena "fixtures/datatype-lexical-invalid.ttl" 164))
+
+  (fn test-datatype-lexical-ordering ((arena Arena))
+    (@intent "Test range constraints follow lexical validity (#21): integers past 64 bits order by their digits, and a literal ill-formed for its datatype (surrounding whitespace, an xsd:dateTimeStamp without a timezone) orders with nothing, as does a date whose year has more than nine digits; and sh:lessThanOrEquals reports a pair it cannot compare")
+    (@spec ((Arena) -> Bool))
+    (assert-violations arena "fixtures/datatype-lexical-ordering.ttl" 8))
+
   (fn test-class-violation ((arena Arena))
     (@intent "Test that wrong class type is detected")
     (@spec ((Arena) -> Bool))
@@ -1394,6 +1409,9 @@
         (if (test-rdf12-annotation-block arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-cardinality-violation arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-datatype-violation arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
+        (if (test-datatype-lexical-valid arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
+        (if (test-datatype-lexical-invalid arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
+        (if (test-datatype-lexical-ordering arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-class-violation arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-nodekind-violation arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-target-node arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
