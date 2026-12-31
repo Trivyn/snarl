@@ -1,0 +1,80 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# sh:datatype and lexical forms (#21): every literal here is well-formed for
+# its datatype, edge cases included, so the file conforms. Its counterpart is
+# datatype-lexical-invalid.ttl. The last three datatypes are not checked.
+
+ex:LexicalShape a sh:NodeShape ;
+    sh:targetClass ex:Item ;
+    sh:property [ sh:path ex:integer ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ex:long ; sh:datatype xsd:long ] ;
+    sh:property [ sh:path ex:int ; sh:datatype xsd:int ] ;
+    sh:property [ sh:path ex:short ; sh:datatype xsd:short ] ;
+    sh:property [ sh:path ex:byte ; sh:datatype xsd:byte ] ;
+    sh:property [ sh:path ex:unsignedLong ; sh:datatype xsd:unsignedLong ] ;
+    sh:property [ sh:path ex:unsignedInt ; sh:datatype xsd:unsignedInt ] ;
+    sh:property [ sh:path ex:unsignedShort ; sh:datatype xsd:unsignedShort ] ;
+    sh:property [ sh:path ex:unsignedByte ; sh:datatype xsd:unsignedByte ] ;
+    sh:property [ sh:path ex:nonNegativeInteger ; sh:datatype xsd:nonNegativeInteger ] ;
+    sh:property [ sh:path ex:positiveInteger ; sh:datatype xsd:positiveInteger ] ;
+    sh:property [ sh:path ex:negativeInteger ; sh:datatype xsd:negativeInteger ] ;
+    sh:property [ sh:path ex:nonPositiveInteger ; sh:datatype xsd:nonPositiveInteger ] ;
+    sh:property [ sh:path ex:decimal ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path ex:float ; sh:datatype xsd:float ] ;
+    sh:property [ sh:path ex:double ; sh:datatype xsd:double ] ;
+    sh:property [ sh:path ex:boolean ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path ex:dateTime ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path ex:dateTimeStamp ; sh:datatype xsd:dateTimeStamp ] ;
+    sh:property [ sh:path ex:date ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path ex:time ; sh:datatype xsd:time ] ;
+    sh:property [ sh:path ex:duration ; sh:datatype xsd:duration ] ;
+    sh:property [ sh:path ex:yearMonthDuration ; sh:datatype xsd:yearMonthDuration ] ;
+    sh:property [ sh:path ex:dayTimeDuration ; sh:datatype xsd:dayTimeDuration ] ;
+    sh:property [ sh:path ex:gYear ; sh:datatype xsd:gYear ] ;
+    sh:property [ sh:path ex:gYearMonth ; sh:datatype xsd:gYearMonth ] ;
+    sh:property [ sh:path ex:gMonth ; sh:datatype xsd:gMonth ] ;
+    sh:property [ sh:path ex:gMonthDay ; sh:datatype xsd:gMonthDay ] ;
+    sh:property [ sh:path ex:gDay ; sh:datatype xsd:gDay ] ;
+    sh:property [ sh:path ex:hexBinary ; sh:datatype xsd:hexBinary ] ;
+    sh:property [ sh:path ex:base64Binary ; sh:datatype xsd:base64Binary ] ;
+    sh:property [ sh:path ex:anyURI ; sh:datatype xsd:anyURI ] ;
+    sh:property [ sh:path ex:language ; sh:datatype xsd:language ] ;
+    sh:property [ sh:path ex:token ; sh:datatype xsd:token ] .
+
+ex:valid a ex:Item ;
+    ex:integer "42"^^xsd:integer, "+42"^^xsd:integer, "-0"^^xsd:integer, "007"^^xsd:integer, "123456789012345678901234567890"^^xsd:integer ;
+    ex:long "9223372036854775807"^^xsd:long, "-9223372036854775808"^^xsd:long ;
+    ex:int "2147483647"^^xsd:int, "-2147483648"^^xsd:int, "+002147483647"^^xsd:int ;
+    ex:short "32767"^^xsd:short, "-32768"^^xsd:short ;
+    ex:byte "127"^^xsd:byte, "-128"^^xsd:byte, "+0127"^^xsd:byte ;
+    ex:unsignedLong "18446744073709551615"^^xsd:unsignedLong, "-0"^^xsd:unsignedLong ;
+    ex:unsignedInt "4294967295"^^xsd:unsignedInt ;
+    ex:unsignedShort "65535"^^xsd:unsignedShort ;
+    ex:unsignedByte "255"^^xsd:unsignedByte, "0"^^xsd:unsignedByte ;
+    ex:nonNegativeInteger "0"^^xsd:nonNegativeInteger, "99999999999999999999"^^xsd:nonNegativeInteger ;
+    ex:positiveInteger "1"^^xsd:positiveInteger, "+1"^^xsd:positiveInteger ;
+    ex:negativeInteger "-1"^^xsd:negativeInteger ;
+    ex:nonPositiveInteger "0"^^xsd:nonPositiveInteger, "-5"^^xsd:nonPositiveInteger, "+0"^^xsd:nonPositiveInteger ;
+    ex:decimal "3.14"^^xsd:decimal, "-.5"^^xsd:decimal, "5."^^xsd:decimal, "+0.0"^^xsd:decimal, "42"^^xsd:decimal ;
+    ex:float "1.5E-3"^^xsd:float, "INF"^^xsd:float, "+INF"^^xsd:float, "-INF"^^xsd:float, "NaN"^^xsd:float, "12"^^xsd:float, ".5e10"^^xsd:float, "-0"^^xsd:float ;
+    ex:double "1e5"^^xsd:double, "-1.0E+2"^^xsd:double, "NaN"^^xsd:double, "INF"^^xsd:double, "5."^^xsd:double ;
+    ex:boolean "true"^^xsd:boolean, "false"^^xsd:boolean, "1"^^xsd:boolean, "0"^^xsd:boolean ;
+    ex:dateTime "2002-10-10T12:00:00"^^xsd:dateTime, "2002-10-10T12:00:00.123Z"^^xsd:dateTime, "-0044-03-15T00:00:00+14:00"^^xsd:dateTime, "2024-02-29T24:00:00"^^xsd:dateTime, "12024-01-01T00:00:00-05:30"^^xsd:dateTime, "1234567890-12-31T23:59:59Z"^^xsd:dateTime ;
+    ex:dateTimeStamp "2002-10-10T12:00:00Z"^^xsd:dateTimeStamp, "2002-10-10T12:00:00+01:00"^^xsd:dateTimeStamp ;
+    ex:date "2002-10-10"^^xsd:date, "2002-10-10Z"^^xsd:date, "12024-01-01"^^xsd:date, "2024-02-29+14:00"^^xsd:date, "1234567890-01-01"^^xsd:date, "0000-02-29"^^xsd:date, "-0004-02-29"^^xsd:date ;
+    ex:time "12:30:00"^^xsd:time, "24:00:00"^^xsd:time, "00:00:00.000"^^xsd:time, "23:59:59.999-05:00"^^xsd:time, "12:30:00Z"^^xsd:time, "12:00:00+14:00"^^xsd:time, "12:00:00-00:00"^^xsd:time, "24:00:00.000"^^xsd:time ;
+    ex:duration "PT1H"^^xsd:duration, "P1Y2M3DT4H5M6.5S"^^xsd:duration, "-P1D"^^xsd:duration, "P0Y"^^xsd:duration, "PT0.5S"^^xsd:duration, "P1M"^^xsd:duration, "PT1M"^^xsd:duration, "P1YT1S"^^xsd:duration ;
+    ex:yearMonthDuration "P1Y"^^xsd:yearMonthDuration, "P14M"^^xsd:yearMonthDuration, "-P1Y6M"^^xsd:yearMonthDuration ;
+    ex:dayTimeDuration "P1D"^^xsd:dayTimeDuration, "PT36H"^^xsd:dayTimeDuration, "P1DT2H3M4.5S"^^xsd:dayTimeDuration, "-PT1S"^^xsd:dayTimeDuration ;
+    ex:gYear "2024"^^xsd:gYear, "-0044"^^xsd:gYear, "2024Z"^^xsd:gYear, "2024+05:30"^^xsd:gYear, "0000"^^xsd:gYear ;
+    ex:gYearMonth "2024-02"^^xsd:gYearMonth, "2024-12Z"^^xsd:gYearMonth, "-0044-03"^^xsd:gYearMonth ;
+    ex:gMonth "--02"^^xsd:gMonth, "--12-05:00"^^xsd:gMonth ;
+    ex:gMonthDay "--02-29"^^xsd:gMonthDay, "--12-31Z"^^xsd:gMonthDay ;
+    ex:gDay "---01"^^xsd:gDay, "---31Z"^^xsd:gDay ;
+    ex:hexBinary "0FB7"^^xsd:hexBinary, "0fb7"^^xsd:hexBinary, ""^^xsd:hexBinary ;
+    ex:base64Binary "TWFu"^^xsd:base64Binary, "TWE="^^xsd:base64Binary, "TQ=="^^xsd:base64Binary, "TWFu TWE="^^xsd:base64Binary, ""^^xsd:base64Binary, "T Q = ="^^xsd:base64Binary, "TWE ="^^xsd:base64Binary ;
+    ex:anyURI "not a uri at all"^^xsd:anyURI ;
+    ex:language "not a language tag"^^xsd:language ;
+    ex:token "  spaced  "^^xsd:token .

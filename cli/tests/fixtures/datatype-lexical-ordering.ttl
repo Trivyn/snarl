@@ -1,0 +1,52 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Ordering follows lexical validity (#21): integers order by their digits,
+# so a value past 64 bits keeps its place, and a literal that is ill-formed
+# for its datatype orders with nothing, which a range constraint reports.
+# ex:ok conforms; ex:bad gives one result per property: 6. The same goes for
+# sh:lessThanOrEquals, where a pair that cannot be compared is a result
+# (SHACL 4.5.4) and used to pass: ex:pairBad1 and ex:pairBad2, 8 in all.
+
+ex:OrderingShape a sh:NodeShape ;
+    sh:targetClass ex:Item ;
+    # 20 digits: past the 64-bit range on both sides of the bound
+    sh:property [ sh:path ex:big ; sh:maxInclusive 99999999999999999999 ] ;
+    # the upper half of xsd:unsignedLong, which a signed 64-bit integer cannot hold
+    sh:property [ sh:path ex:unsigned ; sh:minExclusive "9223372036854775808"^^xsd:unsignedLong ] ;
+    sh:property [ sh:path ex:negative ; sh:minInclusive "-9223372036854775808"^^xsd:long ] ;
+    sh:property [ sh:path ex:spaced ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path ex:stamp ; sh:minInclusive "2000-01-01T00:00:00"^^xsd:dateTime ] ;
+    sh:property [ sh:path ex:far ; sh:minInclusive "2000-01-01"^^xsd:date ] .
+
+ex:ok a ex:Item ;
+    ex:big 99999999999999999999, 99999999999999999998, "-100000000000000000000"^^xsd:integer ;
+    ex:unsigned "18446744073709551615"^^xsd:unsignedLong, "9223372036854775809"^^xsd:unsignedLong ;
+    ex:negative "-9223372036854775808"^^xsd:integer, "-0"^^xsd:integer, "+007"^^xsd:integer ;
+    ex:spaced 42 ;
+    ex:stamp "2002-10-10T12:00:00Z"^^xsd:dateTimeStamp, "2002-10-10T12:00:00"^^xsd:dateTime ;
+    ex:far "2002-10-10"^^xsd:date .
+
+ex:bad a ex:Item ;
+    # one more than the bound; read as 64-bit both would be the same number
+    ex:big 100000000000000000000 ;
+    # equal to the exclusive bound
+    ex:unsigned "9223372036854775808"^^xsd:unsignedLong ;
+    ex:negative "-123456789012345678901234567890"^^xsd:integer ;
+    # ill-formed: whitespace is not part of an xsd:integer
+    ex:spaced " 42"^^xsd:integer ;
+    # ill-formed: an xsd:dateTimeStamp needs a timezone
+    ex:stamp "2002-10-10T12:00:00"^^xsd:dateTimeStamp ;
+    # well-formed, but a year of more than nine digits is not ordered
+    ex:far "1234567890-01-01"^^xsd:date .
+
+ex:PairShape a sh:NodeShape ;
+    sh:targetClass ex:Pair ;
+    sh:property [ sh:path ex:start ; sh:lessThanOrEquals ex:end ] .
+
+ex:pairOk a ex:Pair ; ex:start 100 ; ex:end 100, 200 .
+# ill-formed, so not comparable with 100
+ex:pairBad1 a ex:Pair ; ex:start " 200"^^xsd:integer ; ex:end 100 .
+# a string and a number are not comparable
+ex:pairBad2 a ex:Pair ; ex:start "zzz" ; ex:end 1 .

@@ -25,6 +25,9 @@ uint8_t snarl_cli_tests_test_cli_test_streamed_data_graph_rdf12(slop_arena* aren
 uint8_t snarl_cli_tests_test_cli_test_rdf12_annotation_block(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_cardinality_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_datatype_violation(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_valid(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_invalid(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_ordering(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_class_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_nodekind_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_target_node(slop_arena* arena);
@@ -141,14 +144,14 @@ uint8_t snarl_cli_tests_test_cli_test_attribution(slop_arena* arena);
 slop_string snarl_cli_tests_test_cli_term_display(slop_arena* arena, slop_rdf_rdf_Term t);
 int main(int argc, char** _c_argv);
 
-typedef struct { snarl_data_graph_SnarlDataGraph* dg; slop_arena* arena; } snarl_cli_tests_test_cli__lambda_732_env_t;
+typedef struct { snarl_data_graph_SnarlDataGraph* dg; slop_arena* arena; } snarl_cli_tests_test_cli__lambda_730_env_t;
 
-static void snarl_cli_tests_test_cli__lambda_732(snarl_cli_tests_test_cli__lambda_732_env_t* _env, slop_rdf_rdf_Triple t) { ({ (*_env->dg) = snarl_data_graph_add(_env->arena, (*_env->dg), t); (void)0; }); }
+static void snarl_cli_tests_test_cli__lambda_730(snarl_cli_tests_test_cli__lambda_730_env_t* _env, slop_rdf_rdf_Triple t) { ({ (*_env->dg) = snarl_data_graph_add(_env->arena, (*_env->dg), t); (void)0; }); }
 
 slop_option_slop_rdf_index_IndexedGraph snarl_cli_tests_test_cli_load_test_graph(slop_arena* arena, slop_string path) {
-    __auto_type _mv_657 = slop_rdf_ttl_parse_ttl_file(arena, path);
-    if (_mv_657.is_ok) {
-        __auto_type g = _mv_657.data.ok;
+    __auto_type _mv_655 = slop_rdf_ttl_parse_ttl_file(arena, path);
+    if (_mv_655.is_ok) {
+        __auto_type g = _mv_655.data.ok;
         {
             __auto_type ig = rdf_indexed_graph_create(arena);
             {
@@ -160,237 +163,237 @@ slop_option_slop_rdf_index_IndexedGraph snarl_cli_tests_test_cli_load_test_graph
             }
             return (slop_option_slop_rdf_index_IndexedGraph){.has_value = 1, .value = ig};
         }
-    } else if (!_mv_657.is_ok) {
-        __auto_type _ = _mv_657.data.err;
+    } else if (!_mv_655.is_ok) {
+        __auto_type _ = _mv_655.data.err;
         return (slop_option_slop_rdf_index_IndexedGraph){.has_value = false};
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_conforms(slop_arena* arena, slop_string path) {
-    __auto_type _mv_658 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_658.has_value) {
-        __auto_type g = _mv_658.value;
+    __auto_type _mv_656 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_656.has_value) {
+        __auto_type g = _mv_656.value;
         {
             __auto_type result = snarl_conforms(arena, g, g);
             if (result) {
                 printf("%s", "  PASS: ");
-                ({ slop_string _ps_659 = (path); printf("%.*s", (int)_ps_659.len, _ps_659.data); });
+                ({ slop_string _ps_657 = (path); printf("%.*s", (int)_ps_657.len, _ps_657.data); });
                 printf("%s\n", " conforms");
                 return 1;
             } else {
                 printf("%s", "  FAIL: ");
-                ({ slop_string _ps_660 = (path); printf("%.*s", (int)_ps_660.len, _ps_660.data); });
+                ({ slop_string _ps_658 = (path); printf("%.*s", (int)_ps_658.len, _ps_658.data); });
                 printf("%s\n", " expected to conform but got violations");
                 return 0;
             }
         }
-    } else if (!_mv_658.has_value) {
+    } else if (!_mv_656.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_661 = (path); printf("%.*s\n", (int)_ps_661.len, _ps_661.data); });
+        ({ slop_string _ps_659 = (path); printf("%.*s\n", (int)_ps_659.len, _ps_659.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_violations(slop_arena* arena, slop_string path, int64_t expected_count) {
-    __auto_type _mv_662 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_662.has_value) {
-        __auto_type g = _mv_662.value;
-        __auto_type _mv_663 = snarl_validate(arena, g, g);
-        switch (_mv_663.tag) {
+    __auto_type _mv_660 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_660.has_value) {
+        __auto_type g = _mv_660.value;
+        __auto_type _mv_661 = snarl_validate(arena, g, g);
+        switch (_mv_661.tag) {
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type report = _mv_663.data.validate_success;
+                __auto_type report = _mv_661.data.validate_success;
                 {
                     __auto_type violations = snarl_get_violations(arena, report);
                     __auto_type actual_count = ((int64_t)((violations).len));
                     if (actual_count == expected_count) {
                         printf("%s", "  PASS: ");
-                        ({ slop_string _ps_664 = (path); printf("%.*s", (int)_ps_664.len, _ps_664.data); });
+                        ({ slop_string _ps_662 = (path); printf("%.*s", (int)_ps_662.len, _ps_662.data); });
                         printf("%s", " has ");
-                        ({ slop_string _ps_665 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_665.len, _ps_665.data); });
+                        ({ slop_string _ps_663 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_663.len, _ps_663.data); });
                         printf("%s\n", " violation(s)");
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_666 = (path); printf("%.*s", (int)_ps_666.len, _ps_666.data); });
+                        ({ slop_string _ps_664 = (path); printf("%.*s", (int)_ps_664.len, _ps_664.data); });
                         printf("%s", " expected ");
-                        ({ slop_string _ps_667 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_667.len, _ps_667.data); });
+                        ({ slop_string _ps_665 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_665.len, _ps_665.data); });
                         printf("%s", " violation(s) but got ");
-                        ({ slop_string _ps_668 = (int_to_string(arena, actual_count)); printf("%.*s\n", (int)_ps_668.len, _ps_668.data); });
+                        ({ slop_string _ps_666 = (int_to_string(arena, actual_count)); printf("%.*s\n", (int)_ps_666.len, _ps_666.data); });
                         return 0;
                     }
                 }
             }
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_663.data.validate_error;
+                __auto_type msg = _mv_661.data.validate_error;
                 printf("%s", "  FAIL: validation error: ");
-                ({ slop_string _ps_669 = (msg); printf("%.*s\n", (int)_ps_669.len, _ps_669.data); });
+                ({ slop_string _ps_667 = (msg); printf("%.*s\n", (int)_ps_667.len, _ps_667.data); });
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_662.has_value) {
+    } else if (!_mv_660.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_670 = (path); printf("%.*s\n", (int)_ps_670.len, _ps_670.data); });
+        ({ slop_string _ps_668 = (path); printf("%.*s\n", (int)_ps_668.len, _ps_668.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_has_violations(slop_arena* arena, slop_string path) {
-    __auto_type _mv_671 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_671.has_value) {
-        __auto_type g = _mv_671.value;
+    __auto_type _mv_669 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_669.has_value) {
+        __auto_type g = _mv_669.value;
         {
             __auto_type result = snarl_conforms(arena, g, g);
             if (!(result)) {
                 printf("%s", "  PASS: ");
-                ({ slop_string _ps_672 = (path); printf("%.*s", (int)_ps_672.len, _ps_672.data); });
+                ({ slop_string _ps_670 = (path); printf("%.*s", (int)_ps_670.len, _ps_670.data); });
                 printf("%s\n", " has violations");
                 return 1;
             } else {
                 printf("%s", "  FAIL: ");
-                ({ slop_string _ps_673 = (path); printf("%.*s", (int)_ps_673.len, _ps_673.data); });
+                ({ slop_string _ps_671 = (path); printf("%.*s", (int)_ps_671.len, _ps_671.data); });
                 printf("%s\n", " expected violations but conforms");
                 return 0;
             }
         }
-    } else if (!_mv_671.has_value) {
+    } else if (!_mv_669.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_674 = (path); printf("%.*s\n", (int)_ps_674.len, _ps_674.data); });
+        ({ slop_string _ps_672 = (path); printf("%.*s\n", (int)_ps_672.len, _ps_672.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_conforms_separate(slop_arena* arena, slop_string data_path, slop_string shapes_path) {
-    __auto_type _mv_675 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
-    if (_mv_675.has_value) {
-        __auto_type dg = _mv_675.value;
-        __auto_type _mv_676 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
-        if (_mv_676.has_value) {
-            __auto_type sg = _mv_676.value;
+    __auto_type _mv_673 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
+    if (_mv_673.has_value) {
+        __auto_type dg = _mv_673.value;
+        __auto_type _mv_674 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
+        if (_mv_674.has_value) {
+            __auto_type sg = _mv_674.value;
             {
                 __auto_type result = snarl_conforms(arena, dg, sg);
                 if (result) {
                     printf("%s", "  PASS: ");
-                    ({ slop_string _ps_677 = (data_path); printf("%.*s", (int)_ps_677.len, _ps_677.data); });
+                    ({ slop_string _ps_675 = (data_path); printf("%.*s", (int)_ps_675.len, _ps_675.data); });
                     printf("%s\n", " conforms");
                     return 1;
                 } else {
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_678 = (data_path); printf("%.*s", (int)_ps_678.len, _ps_678.data); });
+                    ({ slop_string _ps_676 = (data_path); printf("%.*s", (int)_ps_676.len, _ps_676.data); });
                     printf("%s\n", " expected to conform but got violations");
                     return 0;
                 }
             }
-        } else if (!_mv_676.has_value) {
+        } else if (!_mv_674.has_value) {
             printf("%s", "  FAIL: could not load shapes ");
-            ({ slop_string _ps_679 = (shapes_path); printf("%.*s\n", (int)_ps_679.len, _ps_679.data); });
+            ({ slop_string _ps_677 = (shapes_path); printf("%.*s\n", (int)_ps_677.len, _ps_677.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_675.has_value) {
+    } else if (!_mv_673.has_value) {
         printf("%s", "  FAIL: could not load data ");
-        ({ slop_string _ps_680 = (data_path); printf("%.*s\n", (int)_ps_680.len, _ps_680.data); });
+        ({ slop_string _ps_678 = (data_path); printf("%.*s\n", (int)_ps_678.len, _ps_678.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_engine_error(slop_arena* arena, slop_string path, slop_string expected_substring) {
-    __auto_type _mv_681 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_681.has_value) {
-        __auto_type g = _mv_681.value;
-        __auto_type _mv_682 = snarl_validate(arena, g, g);
-        switch (_mv_682.tag) {
+    __auto_type _mv_679 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_679.has_value) {
+        __auto_type g = _mv_679.value;
+        __auto_type _mv_680 = snarl_validate(arena, g, g);
+        switch (_mv_680.tag) {
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_682.data.validate_error;
+                __auto_type msg = _mv_680.data.validate_error;
                 if (std_strlib_contains(msg, expected_substring)) {
                     printf("%s", "  PASS: ");
-                    ({ slop_string _ps_683 = (path); printf("%.*s", (int)_ps_683.len, _ps_683.data); });
+                    ({ slop_string _ps_681 = (path); printf("%.*s", (int)_ps_681.len, _ps_681.data); });
                     printf("%s", " engine error: ");
-                    ({ slop_string _ps_684 = (msg); printf("%.*s\n", (int)_ps_684.len, _ps_684.data); });
+                    ({ slop_string _ps_682 = (msg); printf("%.*s\n", (int)_ps_682.len, _ps_682.data); });
                     return 1;
                 } else {
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_685 = (path); printf("%.*s", (int)_ps_685.len, _ps_685.data); });
+                    ({ slop_string _ps_683 = (path); printf("%.*s", (int)_ps_683.len, _ps_683.data); });
                     printf("%s", " engine error message did not contain '");
-                    ({ slop_string _ps_686 = (expected_substring); printf("%.*s", (int)_ps_686.len, _ps_686.data); });
+                    ({ slop_string _ps_684 = (expected_substring); printf("%.*s", (int)_ps_684.len, _ps_684.data); });
                     printf("%s", "': ");
-                    ({ slop_string _ps_687 = (msg); printf("%.*s\n", (int)_ps_687.len, _ps_687.data); });
+                    ({ slop_string _ps_685 = (msg); printf("%.*s\n", (int)_ps_685.len, _ps_685.data); });
                     return 0;
                 }
             }
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type _ = _mv_682.data.validate_success;
+                __auto_type _ = _mv_680.data.validate_success;
                 printf("%s", "  FAIL: ");
-                ({ slop_string _ps_688 = (path); printf("%.*s", (int)_ps_688.len, _ps_688.data); });
+                ({ slop_string _ps_686 = (path); printf("%.*s", (int)_ps_686.len, _ps_686.data); });
                 printf("%s\n", " expected engine error but validation succeeded");
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_681.has_value) {
+    } else if (!_mv_679.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_689 = (path); printf("%.*s\n", (int)_ps_689.len, _ps_689.data); });
+        ({ slop_string _ps_687 = (path); printf("%.*s\n", (int)_ps_687.len, _ps_687.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_engine_error_separate(slop_arena* arena, slop_string data_path, slop_string shapes_path, slop_string expected_substring) {
-    __auto_type _mv_690 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
-    if (_mv_690.has_value) {
-        __auto_type dg = _mv_690.value;
-        __auto_type _mv_691 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
-        if (_mv_691.has_value) {
-            __auto_type sg = _mv_691.value;
-            __auto_type _mv_692 = snarl_validate(arena, dg, sg);
-            switch (_mv_692.tag) {
+    __auto_type _mv_688 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
+    if (_mv_688.has_value) {
+        __auto_type dg = _mv_688.value;
+        __auto_type _mv_689 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
+        if (_mv_689.has_value) {
+            __auto_type sg = _mv_689.value;
+            __auto_type _mv_690 = snarl_validate(arena, dg, sg);
+            switch (_mv_690.tag) {
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_692.data.validate_error;
+                    __auto_type msg = _mv_690.data.validate_error;
                     if (std_strlib_contains(msg, expected_substring)) {
                         printf("%s", "  PASS: ");
-                        ({ slop_string _ps_693 = (data_path); printf("%.*s", (int)_ps_693.len, _ps_693.data); });
+                        ({ slop_string _ps_691 = (data_path); printf("%.*s", (int)_ps_691.len, _ps_691.data); });
                         printf("%s", " engine error: ");
-                        ({ slop_string _ps_694 = (msg); printf("%.*s\n", (int)_ps_694.len, _ps_694.data); });
+                        ({ slop_string _ps_692 = (msg); printf("%.*s\n", (int)_ps_692.len, _ps_692.data); });
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_695 = (data_path); printf("%.*s", (int)_ps_695.len, _ps_695.data); });
+                        ({ slop_string _ps_693 = (data_path); printf("%.*s", (int)_ps_693.len, _ps_693.data); });
                         printf("%s", " engine error message did not contain '");
-                        ({ slop_string _ps_696 = (expected_substring); printf("%.*s", (int)_ps_696.len, _ps_696.data); });
+                        ({ slop_string _ps_694 = (expected_substring); printf("%.*s", (int)_ps_694.len, _ps_694.data); });
                         printf("%s", "': ");
-                        ({ slop_string _ps_697 = (msg); printf("%.*s\n", (int)_ps_697.len, _ps_697.data); });
+                        ({ slop_string _ps_695 = (msg); printf("%.*s\n", (int)_ps_695.len, _ps_695.data); });
                         return 0;
                     }
                 }
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type _ = _mv_692.data.validate_success;
+                    __auto_type _ = _mv_690.data.validate_success;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_698 = (data_path); printf("%.*s", (int)_ps_698.len, _ps_698.data); });
+                    ({ slop_string _ps_696 = (data_path); printf("%.*s", (int)_ps_696.len, _ps_696.data); });
                     printf("%s\n", " expected engine error but validation succeeded");
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_691.has_value) {
+        } else if (!_mv_689.has_value) {
             printf("%s", "  FAIL: could not load shapes ");
-            ({ slop_string _ps_699 = (shapes_path); printf("%.*s\n", (int)_ps_699.len, _ps_699.data); });
+            ({ slop_string _ps_697 = (shapes_path); printf("%.*s\n", (int)_ps_697.len, _ps_697.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_690.has_value) {
+    } else if (!_mv_688.has_value) {
         printf("%s", "  FAIL: could not load data ");
-        ({ slop_string _ps_700 = (data_path); printf("%.*s\n", (int)_ps_700.len, _ps_700.data); });
+        ({ slop_string _ps_698 = (data_path); printf("%.*s\n", (int)_ps_698.len, _ps_698.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -405,54 +408,54 @@ void snarl_cli_tests_test_cli_poison_test_arena(slop_arena* arena, int64_t nbyte
 }
 
 int64_t snarl_cli_tests_test_cli_path_depth_of(slop_arena* arena, slop_string path, slop_string shape_iri) {
-    __auto_type _mv_701 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_701.has_value) {
-        __auto_type g = _mv_701.value;
+    __auto_type _mv_699 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_699.has_value) {
+        __auto_type g = _mv_699.value;
         {
             __auto_type objs = rdf_indexed_graph_objects(arena, g, rdf_make_iri(arena, shape_iri), rdf_make_iri(arena, slop_rdf_vocab_SHACL_PATH));
-            __auto_type _mv_702 = ({ __auto_type _lst = objs; size_t _idx = (size_t)0; slop_option_slop_rdf_rdf_Term _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
-            if (_mv_702.has_value) {
-                __auto_type path_node = _mv_702.value;
+            __auto_type _mv_700 = ({ __auto_type _lst = objs; size_t _idx = (size_t)0; slop_option_slop_rdf_rdf_Term _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
+            if (_mv_700.has_value) {
+                __auto_type path_node = _mv_700.value;
                 return snarl_parse_path_node_eval_depth(arena, g, path_node);
-            } else if (!_mv_702.has_value) {
+            } else if (!_mv_700.has_value) {
                 return -1;
             }
             SLOP_UNREACHABLE();
         }
-    } else if (!_mv_701.has_value) {
+    } else if (!_mv_699.has_value) {
         return -2;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_validates(slop_arena* arena, slop_string path) {
-    __auto_type _mv_703 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-    if (_mv_703.has_value) {
-        __auto_type g = _mv_703.value;
-        __auto_type _mv_704 = snarl_validate(arena, g, g);
-        switch (_mv_704.tag) {
+    __auto_type _mv_701 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+    if (_mv_701.has_value) {
+        __auto_type g = _mv_701.value;
+        __auto_type _mv_702 = snarl_validate(arena, g, g);
+        switch (_mv_702.tag) {
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type _ = _mv_704.data.validate_success;
+                __auto_type _ = _mv_702.data.validate_success;
                 printf("%s", "  PASS: ");
-                ({ slop_string _ps_705 = (path); printf("%.*s", (int)_ps_705.len, _ps_705.data); });
+                ({ slop_string _ps_703 = (path); printf("%.*s", (int)_ps_703.len, _ps_703.data); });
                 printf("%s\n", " validated (no engine error)");
                 return 1;
             }
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_704.data.validate_error;
+                __auto_type msg = _mv_702.data.validate_error;
                 printf("%s", "  FAIL: ");
-                ({ slop_string _ps_706 = (path); printf("%.*s", (int)_ps_706.len, _ps_706.data); });
+                ({ slop_string _ps_704 = (path); printf("%.*s", (int)_ps_704.len, _ps_704.data); });
                 printf("%s", " unexpected engine error: ");
-                ({ slop_string _ps_707 = (msg); printf("%.*s\n", (int)_ps_707.len, _ps_707.data); });
+                ({ slop_string _ps_705 = (msg); printf("%.*s\n", (int)_ps_705.len, _ps_705.data); });
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_703.has_value) {
+    } else if (!_mv_701.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_708 = (path); printf("%.*s\n", (int)_ps_708.len, _ps_708.data); });
+        ({ slop_string _ps_706 = (path); printf("%.*s\n", (int)_ps_706.len, _ps_706.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -464,59 +467,59 @@ uint8_t snarl_cli_tests_test_cli_soak_one(slop_arena* arena, slop_string fixture
     snarl_cli_tests_test_cli_reset_test_arena(arena);
     {
         uint8_t ok = 1;
-        __auto_type _mv_709 = snarl_cli_tests_test_cli_load_test_graph(arena, fixture);
-        if (_mv_709.has_value) {
-            __auto_type g = _mv_709.value;
-            __auto_type _mv_710 = snarl_validate(arena, g, g);
-            switch (_mv_710.tag) {
+        __auto_type _mv_707 = snarl_cli_tests_test_cli_load_test_graph(arena, fixture);
+        if (_mv_707.has_value) {
+            __auto_type g = _mv_707.value;
+            __auto_type _mv_708 = snarl_validate(arena, g, g);
+            switch (_mv_708.tag) {
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type _ = _mv_710.data.validate_success;
+                    __auto_type _ = _mv_708.data.validate_success;
                     break;
                 }
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_710.data.validate_error;
+                    __auto_type msg = _mv_708.data.validate_error;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_711 = (fixture); printf("%.*s", (int)_ps_711.len, _ps_711.data); });
+                    ({ slop_string _ps_709 = (fixture); printf("%.*s", (int)_ps_709.len, _ps_709.data); });
                     printf("%s", " unexpected engine error: ");
-                    ({ slop_string _ps_712 = (msg); printf("%.*s\n", (int)_ps_712.len, _ps_712.data); });
+                    ({ slop_string _ps_710 = (msg); printf("%.*s\n", (int)_ps_710.len, _ps_710.data); });
                     ok = 0;
                     break;
                 }
             }
-        } else if (!_mv_709.has_value) {
+        } else if (!_mv_707.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_713 = (fixture); printf("%.*s\n", (int)_ps_713.len, _ps_713.data); });
+            ({ slop_string _ps_711 = (fixture); printf("%.*s\n", (int)_ps_711.len, _ps_711.data); });
             ok = 0;
         }
         if (!((snarl_cli_tests_test_cli_path_depth_of(arena, SLOP_STR("fixtures/path-depth-flat.ttl"), SLOP_STR("http://example.org/NameProp")) == 1))) {
             printf("%s", "  FAIL: flat control depth drifted after ");
-            (void)(({ slop_string _ps_714 = (fixture); printf("%.*s\n", (int)_ps_714.len, _ps_714.data); }));
+            (void)(({ slop_string _ps_712 = (fixture); printf("%.*s\n", (int)_ps_712.len, _ps_712.data); }));
             ok = 0;
         }
-        __auto_type _mv_715 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/path-depth-flat.ttl"));
-        if (_mv_715.has_value) {
-            __auto_type fg = _mv_715.value;
-            __auto_type _mv_716 = snarl_validate(arena, fg, fg);
-            switch (_mv_716.tag) {
+        __auto_type _mv_713 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/path-depth-flat.ttl"));
+        if (_mv_713.has_value) {
+            __auto_type fg = _mv_713.value;
+            __auto_type _mv_714 = snarl_validate(arena, fg, fg);
+            switch (_mv_714.tag) {
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type _ = _mv_716.data.validate_success;
+                    __auto_type _ = _mv_714.data.validate_success;
                     break;
                 }
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_716.data.validate_error;
+                    __auto_type msg = _mv_714.data.validate_error;
                     printf("%s", "  FAIL: flat control errored after ");
-                    ({ slop_string _ps_717 = (fixture); printf("%.*s", (int)_ps_717.len, _ps_717.data); });
+                    ({ slop_string _ps_715 = (fixture); printf("%.*s", (int)_ps_715.len, _ps_715.data); });
                     printf("%s", ": ");
-                    ({ slop_string _ps_718 = (msg); printf("%.*s\n", (int)_ps_718.len, _ps_718.data); });
+                    ({ slop_string _ps_716 = (msg); printf("%.*s\n", (int)_ps_716.len, _ps_716.data); });
                     ok = 0;
                     break;
                 }
             }
-        } else if (!_mv_715.has_value) {
+        } else if (!_mv_713.has_value) {
             printf("%s\n", "  FAIL: could not load flat control");
             ok = 0;
         }
@@ -529,14 +532,14 @@ uint8_t snarl_cli_tests_test_cli_assert_depth(slop_arena* arena, slop_string pat
         __auto_type actual = snarl_cli_tests_test_cli_path_depth_of(arena, path, shape_iri);
         if (actual == expected) {
             printf("%s", "  PASS: ");
-            (void)(({ slop_string _ps_719 = (shape_iri); printf("%.*s", (int)_ps_719.len, _ps_719.data); }));
+            (void)(({ slop_string _ps_717 = (shape_iri); printf("%.*s", (int)_ps_717.len, _ps_717.data); }));
             printf("%s", " depth = ");
             printf("%lld", (long long)(actual));
             printf("%s\n", "");
             return 1;
         } else {
             printf("%s", "  FAIL: ");
-            (void)(({ slop_string _ps_720 = (shape_iri); printf("%.*s", (int)_ps_720.len, _ps_720.data); }));
+            (void)(({ slop_string _ps_718 = (shape_iri); printf("%.*s", (int)_ps_718.len, _ps_718.data); }));
             printf("%s", " expected depth ");
             printf("%lld", (long long)(expected));
             printf("%s", " but got ");
@@ -548,56 +551,56 @@ uint8_t snarl_cli_tests_test_cli_assert_depth(slop_arena* arena, slop_string pat
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_violations_separate(slop_arena* arena, slop_string data_path, slop_string shapes_path, int64_t expected_count) {
-    __auto_type _mv_721 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
-    if (_mv_721.has_value) {
-        __auto_type dg = _mv_721.value;
-        __auto_type _mv_722 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
-        if (_mv_722.has_value) {
-            __auto_type sg = _mv_722.value;
-            __auto_type _mv_723 = snarl_validate(arena, dg, sg);
-            switch (_mv_723.tag) {
+    __auto_type _mv_719 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
+    if (_mv_719.has_value) {
+        __auto_type dg = _mv_719.value;
+        __auto_type _mv_720 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
+        if (_mv_720.has_value) {
+            __auto_type sg = _mv_720.value;
+            __auto_type _mv_721 = snarl_validate(arena, dg, sg);
+            switch (_mv_721.tag) {
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type report = _mv_723.data.validate_success;
+                    __auto_type report = _mv_721.data.validate_success;
                     {
                         __auto_type violations = snarl_get_violations(arena, report);
                         __auto_type actual_count = ((int64_t)((violations).len));
                         if (actual_count == expected_count) {
                             printf("%s", "  PASS: ");
-                            ({ slop_string _ps_724 = (data_path); printf("%.*s", (int)_ps_724.len, _ps_724.data); });
+                            ({ slop_string _ps_722 = (data_path); printf("%.*s", (int)_ps_722.len, _ps_722.data); });
                             printf("%s", " has ");
-                            ({ slop_string _ps_725 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_725.len, _ps_725.data); });
+                            ({ slop_string _ps_723 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_723.len, _ps_723.data); });
                             printf("%s\n", " violation(s)");
                             return 1;
                         } else {
                             printf("%s", "  FAIL: ");
-                            ({ slop_string _ps_726 = (data_path); printf("%.*s", (int)_ps_726.len, _ps_726.data); });
+                            ({ slop_string _ps_724 = (data_path); printf("%.*s", (int)_ps_724.len, _ps_724.data); });
                             printf("%s", " expected ");
-                            ({ slop_string _ps_727 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_727.len, _ps_727.data); });
+                            ({ slop_string _ps_725 = (int_to_string(arena, expected_count)); printf("%.*s", (int)_ps_725.len, _ps_725.data); });
                             printf("%s", " violation(s) but got ");
-                            ({ slop_string _ps_728 = (int_to_string(arena, actual_count)); printf("%.*s\n", (int)_ps_728.len, _ps_728.data); });
+                            ({ slop_string _ps_726 = (int_to_string(arena, actual_count)); printf("%.*s\n", (int)_ps_726.len, _ps_726.data); });
                             return 0;
                         }
                     }
                 }
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_723.data.validate_error;
+                    __auto_type msg = _mv_721.data.validate_error;
                     printf("%s", "  FAIL: validation error: ");
-                    ({ slop_string _ps_729 = (msg); printf("%.*s\n", (int)_ps_729.len, _ps_729.data); });
+                    ({ slop_string _ps_727 = (msg); printf("%.*s\n", (int)_ps_727.len, _ps_727.data); });
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_722.has_value) {
+        } else if (!_mv_720.has_value) {
             printf("%s", "  FAIL: could not load shapes ");
-            ({ slop_string _ps_730 = (shapes_path); printf("%.*s\n", (int)_ps_730.len, _ps_730.data); });
+            ({ slop_string _ps_728 = (shapes_path); printf("%.*s\n", (int)_ps_728.len, _ps_728.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_721.has_value) {
+    } else if (!_mv_719.has_value) {
         printf("%s", "  FAIL: could not load data ");
-        ({ slop_string _ps_731 = (data_path); printf("%.*s\n", (int)_ps_731.len, _ps_731.data); });
+        ({ slop_string _ps_729 = (data_path); printf("%.*s\n", (int)_ps_729.len, _ps_729.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -614,12 +617,12 @@ uint8_t snarl_cli_tests_test_cli_test_valid_person(slop_arena* arena) {
 slop_option_snarl_data_graph_SnarlDataGraph snarl_cli_tests_test_cli_load_streamed_data_graph(slop_arena* arena, slop_string path) {
     {
         __auto_type dg = snarl_data_graph_create(arena);
-        __auto_type _mv_733 = slop_rdf_ttl_parse_ttl_file_for_each_triple(arena, path, ({ snarl_cli_tests_test_cli__lambda_732_env_t* snarl_cli_tests_test_cli__lambda_732_env = (snarl_cli_tests_test_cli__lambda_732_env_t*)slop_arena_alloc(arena, sizeof(snarl_cli_tests_test_cli__lambda_732_env_t)); *snarl_cli_tests_test_cli__lambda_732_env = (snarl_cli_tests_test_cli__lambda_732_env_t){ .dg = &(dg), .arena = arena }; (slop_closure_t){ (void*)snarl_cli_tests_test_cli__lambda_732, (void*)snarl_cli_tests_test_cli__lambda_732_env }; }));
-        if (_mv_733.is_ok) {
-            __auto_type _ = _mv_733.data.ok;
+        __auto_type _mv_731 = slop_rdf_ttl_parse_ttl_file_for_each_triple(arena, path, ({ snarl_cli_tests_test_cli__lambda_730_env_t* snarl_cli_tests_test_cli__lambda_730_env = (snarl_cli_tests_test_cli__lambda_730_env_t*)slop_arena_alloc(arena, sizeof(snarl_cli_tests_test_cli__lambda_730_env_t)); *snarl_cli_tests_test_cli__lambda_730_env = (snarl_cli_tests_test_cli__lambda_730_env_t){ .dg = &(dg), .arena = arena }; (slop_closure_t){ (void*)snarl_cli_tests_test_cli__lambda_730, (void*)snarl_cli_tests_test_cli__lambda_730_env }; }));
+        if (_mv_731.is_ok) {
+            __auto_type _ = _mv_731.data.ok;
             return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = 1, .value = dg};
-        } else if (!_mv_733.is_ok) {
-            __auto_type _ = _mv_733.data.err;
+        } else if (!_mv_731.is_ok) {
+            __auto_type _ = _mv_731.data.err;
             return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = false};
         }
         SLOP_UNREACHABLE();
@@ -627,11 +630,11 @@ slop_option_snarl_data_graph_SnarlDataGraph snarl_cli_tests_test_cli_load_stream
 }
 
 int64_t snarl_cli_tests_test_cli_result_summary(snarl_types_ValidatorResult r) {
-    __auto_type _mv_734 = r;
-    switch (_mv_734.tag) {
+    __auto_type _mv_732 = r;
+    switch (_mv_732.tag) {
         case snarl_types_ValidatorResult_validate_success:
         {
-            __auto_type report = _mv_734.data.validate_success;
+            __auto_type report = _mv_732.data.validate_success;
             if (snarl_types_report_conforms(report)) {
                 return snarl_get_result_count(report);
             } else {
@@ -640,7 +643,7 @@ int64_t snarl_cli_tests_test_cli_result_summary(snarl_types_ValidatorResult r) {
         }
         case snarl_types_ValidatorResult_validate_error:
         {
-            __auto_type _ = _mv_734.data.validate_error;
+            __auto_type _ = _mv_732.data.validate_error;
             return -1;
         }
     }
@@ -648,47 +651,47 @@ int64_t snarl_cli_tests_test_cli_result_summary(snarl_types_ValidatorResult r) {
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_streamed_matches_indexed(slop_arena* arena, slop_string data_path, slop_string shapes_path) {
-    __auto_type _mv_735 = snarl_cli_tests_test_cli_load_streamed_data_graph(arena, data_path);
-    if (!_mv_735.has_value) {
+    __auto_type _mv_733 = snarl_cli_tests_test_cli_load_streamed_data_graph(arena, data_path);
+    if (!_mv_733.has_value) {
         printf("%s", "  FAIL: could not stream ");
-        ({ slop_string _ps_736 = (data_path); printf("%.*s\n", (int)_ps_736.len, _ps_736.data); });
+        ({ slop_string _ps_734 = (data_path); printf("%.*s\n", (int)_ps_734.len, _ps_734.data); });
         return 0;
-    } else if (_mv_735.has_value) {
-        __auto_type dg = _mv_735.value;
-        __auto_type _mv_737 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
-        if (!_mv_737.has_value) {
+    } else if (_mv_733.has_value) {
+        __auto_type dg = _mv_733.value;
+        __auto_type _mv_735 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
+        if (!_mv_735.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_738 = (data_path); printf("%.*s\n", (int)_ps_738.len, _ps_738.data); });
+            ({ slop_string _ps_736 = (data_path); printf("%.*s\n", (int)_ps_736.len, _ps_736.data); });
             return 0;
-        } else if (_mv_737.has_value) {
-            __auto_type ig = _mv_737.value;
-            __auto_type _mv_739 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
-            if (!_mv_739.has_value) {
+        } else if (_mv_735.has_value) {
+            __auto_type ig = _mv_735.value;
+            __auto_type _mv_737 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
+            if (!_mv_737.has_value) {
                 printf("%s", "  FAIL: could not load ");
-                ({ slop_string _ps_740 = (shapes_path); printf("%.*s\n", (int)_ps_740.len, _ps_740.data); });
+                ({ slop_string _ps_738 = (shapes_path); printf("%.*s\n", (int)_ps_738.len, _ps_738.data); });
                 return 0;
-            } else if (_mv_739.has_value) {
-                __auto_type sg = _mv_739.value;
+            } else if (_mv_737.has_value) {
+                __auto_type sg = _mv_737.value;
                 {
                     __auto_type config = snarl_default_config();
                     __auto_type streamed = snarl_cli_tests_test_cli_result_summary(snarl_validate_data_graph_with_config(arena, dg, sg, config));
                     __auto_type indexed = snarl_cli_tests_test_cli_result_summary(snarl_validate_with_config(arena, ig, sg, config));
                     if ((snarl_data_graph_size(dg) == rdf_indexed_graph_size(ig)) && ((streamed >= 0) && (streamed == indexed))) {
                         printf("%s", "  PASS: ");
-                        ({ slop_string _ps_741 = (data_path); printf("%.*s", (int)_ps_741.len, _ps_741.data); });
+                        ({ slop_string _ps_739 = (data_path); printf("%.*s", (int)_ps_739.len, _ps_739.data); });
                         printf("%s\n", " streams to the same graph and report");
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_742 = (data_path); printf("%.*s", (int)_ps_742.len, _ps_742.data); });
+                        ({ slop_string _ps_740 = (data_path); printf("%.*s", (int)_ps_740.len, _ps_740.data); });
                         printf("%s", " streamed size/summary ");
-                        ({ slop_string _ps_743 = (int_to_string(arena, snarl_data_graph_size(dg))); printf("%.*s", (int)_ps_743.len, _ps_743.data); });
+                        ({ slop_string _ps_741 = (int_to_string(arena, snarl_data_graph_size(dg))); printf("%.*s", (int)_ps_741.len, _ps_741.data); });
                         printf("%s", "/");
-                        ({ slop_string _ps_744 = (int_to_string(arena, streamed)); printf("%.*s", (int)_ps_744.len, _ps_744.data); });
+                        ({ slop_string _ps_742 = (int_to_string(arena, streamed)); printf("%.*s", (int)_ps_742.len, _ps_742.data); });
                         printf("%s", " vs indexed ");
-                        ({ slop_string _ps_745 = (int_to_string(arena, rdf_indexed_graph_size(ig))); printf("%.*s", (int)_ps_745.len, _ps_745.data); });
+                        ({ slop_string _ps_743 = (int_to_string(arena, rdf_indexed_graph_size(ig))); printf("%.*s", (int)_ps_743.len, _ps_743.data); });
                         printf("%s", "/");
-                        ({ slop_string _ps_746 = (int_to_string(arena, indexed)); printf("%.*s\n", (int)_ps_746.len, _ps_746.data); });
+                        ({ slop_string _ps_744 = (int_to_string(arena, indexed)); printf("%.*s\n", (int)_ps_744.len, _ps_744.data); });
                         return 0;
                     }
                 }
@@ -709,9 +712,9 @@ uint8_t snarl_cli_tests_test_cli_test_streamed_data_graph_rdf12(slop_arena* aren
 }
 
 uint8_t snarl_cli_tests_test_cli_test_rdf12_annotation_block(slop_arena* arena) {
-    __auto_type _mv_747 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/rdf12-annotation-valid.ttl"));
-    if (_mv_747.has_value) {
-        __auto_type g = _mv_747.value;
+    __auto_type _mv_745 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/rdf12-annotation-valid.ttl"));
+    if (_mv_745.has_value) {
+        __auto_type g = _mv_745.value;
         {
             __auto_type size = rdf_indexed_graph_size(g);
             if ((size == 17) && snarl_conforms(arena, g, g)) {
@@ -719,11 +722,11 @@ uint8_t snarl_cli_tests_test_cli_test_rdf12_annotation_block(slop_arena* arena) 
                 return 1;
             } else {
                 printf("%s", "  FAIL: RDF 1.2 annotation expected 17 triples and conformance, got ");
-                ({ slop_string _ps_748 = (int_to_string(arena, size)); printf("%.*s\n", (int)_ps_748.len, _ps_748.data); });
+                ({ slop_string _ps_746 = (int_to_string(arena, size)); printf("%.*s\n", (int)_ps_746.len, _ps_746.data); });
                 return 0;
             }
         }
-    } else if (!_mv_747.has_value) {
+    } else if (!_mv_745.has_value) {
         printf("%s\n", "  FAIL: could not load RDF 1.2 annotation fixture");
         return 0;
     }
@@ -736,6 +739,18 @@ uint8_t snarl_cli_tests_test_cli_test_cardinality_violation(slop_arena* arena) {
 
 uint8_t snarl_cli_tests_test_cli_test_datatype_violation(slop_arena* arena) {
     return snarl_cli_tests_test_cli_assert_has_violations(arena, SLOP_STR("fixtures/datatype-violation.ttl"));
+}
+
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_valid(slop_arena* arena) {
+    return snarl_cli_tests_test_cli_assert_conforms(arena, SLOP_STR("fixtures/datatype-lexical-valid.ttl"));
+}
+
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_invalid(slop_arena* arena) {
+    return snarl_cli_tests_test_cli_assert_violations(arena, SLOP_STR("fixtures/datatype-lexical-invalid.ttl"), 164);
+}
+
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_ordering(slop_arena* arena) {
+    return snarl_cli_tests_test_cli_assert_violations(arena, SLOP_STR("fixtures/datatype-lexical-ordering.ttl"), 8);
 }
 
 uint8_t snarl_cli_tests_test_cli_test_class_violation(slop_arena* arena) {
@@ -755,14 +770,14 @@ uint8_t snarl_cli_tests_test_cli_test_multiple_violations(slop_arena* arena) {
 }
 
 uint8_t snarl_cli_tests_test_cli_test_report_string(slop_arena* arena) {
-    __auto_type _mv_749 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cardinality-violation.ttl"));
-    if (_mv_749.has_value) {
-        __auto_type g = _mv_749.value;
-        __auto_type _mv_750 = snarl_validate(arena, g, g);
-        switch (_mv_750.tag) {
+    __auto_type _mv_747 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cardinality-violation.ttl"));
+    if (_mv_747.has_value) {
+        __auto_type g = _mv_747.value;
+        __auto_type _mv_748 = snarl_validate(arena, g, g);
+        switch (_mv_748.tag) {
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type report = _mv_750.data.validate_success;
+                __auto_type report = _mv_748.data.validate_success;
                 {
                     __auto_type text = snarl_report_to_string(arena, report);
                     if (string_len(text) > 0) {
@@ -776,13 +791,13 @@ uint8_t snarl_cli_tests_test_cli_test_report_string(slop_arena* arena) {
             }
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type _ = _mv_750.data.validate_error;
+                __auto_type _ = _mv_748.data.validate_error;
                 printf("%s\n", "  FAIL: validation error");
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_749.has_value) {
+    } else if (!_mv_747.has_value) {
         printf("%s\n", "  FAIL: could not load fixture");
         return 0;
     }
@@ -938,43 +953,43 @@ uint8_t snarl_cli_tests_test_cli_test_cycle_list_ignored_properties(slop_arena* 
 }
 
 uint8_t snarl_cli_tests_test_cli_test_max_errors_precedence(slop_arena* arena) {
-    __auto_type _mv_751 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-maxerrors-data.ttl"));
-    if (_mv_751.has_value) {
-        __auto_type dg = _mv_751.value;
-        __auto_type _mv_752 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-maxerrors-shapes.ttl"));
-        if (_mv_752.has_value) {
-            __auto_type sg = _mv_752.value;
+    __auto_type _mv_749 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-maxerrors-data.ttl"));
+    if (_mv_749.has_value) {
+        __auto_type dg = _mv_749.value;
+        __auto_type _mv_750 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-maxerrors-shapes.ttl"));
+        if (_mv_750.has_value) {
+            __auto_type sg = _mv_750.value;
             {
                 __auto_type config = ((snarl_types_ValidatorConfig){.verbose = 0, .max_errors = 1, .include_warnings = 1, .include_infos = 1});
-                __auto_type _mv_753 = snarl_validate_with_config(arena, dg, sg, config);
-                switch (_mv_753.tag) {
+                __auto_type _mv_751 = snarl_validate_with_config(arena, dg, sg, config);
+                switch (_mv_751.tag) {
                     case snarl_types_ValidatorResult_validate_error:
                     {
-                        __auto_type msg = _mv_753.data.validate_error;
+                        __auto_type msg = _mv_751.data.validate_error;
                         if (std_strlib_contains(msg, SLOP_STR("Shape recursion"))) {
                             printf("%s\n", "  PASS: max-errors=1 still surfaces the engine error");
                             return 1;
                         } else {
                             printf("%s", "  FAIL: max-errors=1 error message did not contain 'Shape recursion': ");
-                            ({ slop_string _ps_754 = (msg); printf("%.*s\n", (int)_ps_754.len, _ps_754.data); });
+                            ({ slop_string _ps_752 = (msg); printf("%.*s\n", (int)_ps_752.len, _ps_752.data); });
                             return 0;
                         }
                     }
                     case snarl_types_ValidatorResult_validate_success:
                     {
-                        __auto_type _ = _mv_753.data.validate_success;
+                        __auto_type _ = _mv_751.data.validate_success;
                         printf("%s\n", "  FAIL: max-errors=1 silently truncated the engine error into a success report");
                         return 0;
                     }
                 }
                 SLOP_UNREACHABLE();
             }
-        } else if (!_mv_752.has_value) {
+        } else if (!_mv_750.has_value) {
             printf("%s\n", "  FAIL: could not load fixtures/cycle-maxerrors-shapes.ttl");
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_751.has_value) {
+    } else if (!_mv_749.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/cycle-maxerrors-data.ttl");
         return 0;
     }
@@ -986,27 +1001,27 @@ uint8_t snarl_cli_tests_test_cli_test_cycle_scale_acyclic_3000(slop_arena* arena
 }
 
 uint8_t snarl_cli_tests_test_cli_test_cycle_scale_cyclic_1000(slop_arena* arena) {
-    __auto_type _mv_755 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-scale-cyclic-1000.ttl"));
-    if (_mv_755.has_value) {
-        __auto_type g = _mv_755.value;
-        __auto_type _mv_756 = snarl_validate(arena, g, g);
-        switch (_mv_756.tag) {
+    __auto_type _mv_753 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/cycle-scale-cyclic-1000.ttl"));
+    if (_mv_753.has_value) {
+        __auto_type g = _mv_753.value;
+        __auto_type _mv_754 = snarl_validate(arena, g, g);
+        switch (_mv_754.tag) {
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_756.data.validate_error;
+                __auto_type msg = _mv_754.data.validate_error;
                 printf("%s", "  PASS: fixtures/cycle-scale-cyclic-1000.ttl engine error: ");
-                ({ slop_string _ps_757 = (msg); printf("%.*s\n", (int)_ps_757.len, _ps_757.data); });
+                ({ slop_string _ps_755 = (msg); printf("%.*s\n", (int)_ps_755.len, _ps_755.data); });
                 return 1;
             }
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type _ = _mv_756.data.validate_success;
+                __auto_type _ = _mv_754.data.validate_success;
                 printf("%s\n", "  FAIL: fixtures/cycle-scale-cyclic-1000.ttl expected engine error but validation succeeded");
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_755.has_value) {
+    } else if (!_mv_753.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/cycle-scale-cyclic-1000.ttl");
         return 0;
     }
@@ -1203,9 +1218,9 @@ uint8_t snarl_cli_tests_test_cli_test_diverse_input_soak(slop_arena* arena) {
 }
 
 slop_option_snarl_data_graph_SnarlDataGraph snarl_cli_tests_test_cli_load_test_data_graph(slop_arena* arena, slop_string path) {
-    __auto_type _mv_758 = slop_rdf_ttl_parse_ttl_file(arena, path);
-    if (_mv_758.is_ok) {
-        __auto_type g = _mv_758.data.ok;
+    __auto_type _mv_756 = slop_rdf_ttl_parse_ttl_file(arena, path);
+    if (_mv_756.is_ok) {
+        __auto_type g = _mv_756.data.ok;
         {
             __auto_type dg = snarl_data_graph_create(arena);
             {
@@ -1217,8 +1232,8 @@ slop_option_snarl_data_graph_SnarlDataGraph snarl_cli_tests_test_cli_load_test_d
             }
             return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = 1, .value = dg};
         }
-    } else if (!_mv_758.is_ok) {
-        __auto_type _ = _mv_758.data.err;
+    } else if (!_mv_756.is_ok) {
+        __auto_type _ = _mv_756.data.err;
         return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = false};
     }
     SLOP_UNREACHABLE();
@@ -1229,119 +1244,119 @@ snarl_types_ValidatorConfig snarl_cli_tests_test_cli_af_config(uint8_t run_rules
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_inference(slop_arena* arena, slop_string path, snarl_types_ValidatorConfig config, int64_t expected_inferred, int64_t expected_violations) {
-    __auto_type _mv_759 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-    if (_mv_759.has_value) {
-        __auto_type dg = _mv_759.value;
-        __auto_type _mv_760 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-        if (_mv_760.has_value) {
-            __auto_type sg = _mv_760.value;
+    __auto_type _mv_757 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+    if (_mv_757.has_value) {
+        __auto_type dg = _mv_757.value;
+        __auto_type _mv_758 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+        if (_mv_758.has_value) {
+            __auto_type sg = _mv_758.value;
             {
                 __auto_type outcome = snarl_validate_data_graph_with_inference(arena, dg, sg, config);
                 __auto_type inferred = ((int64_t)((outcome.inferred).len));
-                __auto_type _mv_761 = outcome.result;
-                switch (_mv_761.tag) {
+                __auto_type _mv_759 = outcome.result;
+                switch (_mv_759.tag) {
                     case snarl_types_ValidatorResult_validate_success:
                     {
-                        __auto_type report = _mv_761.data.validate_success;
+                        __auto_type report = _mv_759.data.validate_success;
                         {
                             __auto_type violations = ((int64_t)((snarl_get_violations(arena, report)).len));
                             if ((inferred == expected_inferred) && (violations == expected_violations)) {
                                 printf("%s", "  PASS: ");
-                                ({ slop_string _ps_762 = (path); printf("%.*s", (int)_ps_762.len, _ps_762.data); });
+                                ({ slop_string _ps_760 = (path); printf("%.*s", (int)_ps_760.len, _ps_760.data); });
                                 printf("%s", " inferred ");
-                                ({ slop_string _ps_763 = (int_to_string(arena, inferred)); printf("%.*s", (int)_ps_763.len, _ps_763.data); });
+                                ({ slop_string _ps_761 = (int_to_string(arena, inferred)); printf("%.*s", (int)_ps_761.len, _ps_761.data); });
                                 printf("%s", " triple(s), ");
-                                ({ slop_string _ps_764 = (int_to_string(arena, violations)); printf("%.*s", (int)_ps_764.len, _ps_764.data); });
+                                ({ slop_string _ps_762 = (int_to_string(arena, violations)); printf("%.*s", (int)_ps_762.len, _ps_762.data); });
                                 printf("%s\n", " violation(s)");
                                 return 1;
                             } else {
                                 printf("%s", "  FAIL: ");
-                                ({ slop_string _ps_765 = (path); printf("%.*s", (int)_ps_765.len, _ps_765.data); });
+                                ({ slop_string _ps_763 = (path); printf("%.*s", (int)_ps_763.len, _ps_763.data); });
                                 printf("%s", " expected ");
-                                ({ slop_string _ps_766 = (int_to_string(arena, expected_inferred)); printf("%.*s", (int)_ps_766.len, _ps_766.data); });
+                                ({ slop_string _ps_764 = (int_to_string(arena, expected_inferred)); printf("%.*s", (int)_ps_764.len, _ps_764.data); });
                                 printf("%s", " inferred / ");
-                                ({ slop_string _ps_767 = (int_to_string(arena, expected_violations)); printf("%.*s", (int)_ps_767.len, _ps_767.data); });
+                                ({ slop_string _ps_765 = (int_to_string(arena, expected_violations)); printf("%.*s", (int)_ps_765.len, _ps_765.data); });
                                 printf("%s", " violation(s), got ");
-                                ({ slop_string _ps_768 = (int_to_string(arena, inferred)); printf("%.*s", (int)_ps_768.len, _ps_768.data); });
+                                ({ slop_string _ps_766 = (int_to_string(arena, inferred)); printf("%.*s", (int)_ps_766.len, _ps_766.data); });
                                 printf("%s", " / ");
-                                ({ slop_string _ps_769 = (int_to_string(arena, violations)); printf("%.*s\n", (int)_ps_769.len, _ps_769.data); });
+                                ({ slop_string _ps_767 = (int_to_string(arena, violations)); printf("%.*s\n", (int)_ps_767.len, _ps_767.data); });
                                 return 0;
                             }
                         }
                     }
                     case snarl_types_ValidatorResult_validate_error:
                     {
-                        __auto_type msg = _mv_761.data.validate_error;
+                        __auto_type msg = _mv_759.data.validate_error;
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_770 = (path); printf("%.*s", (int)_ps_770.len, _ps_770.data); });
+                        ({ slop_string _ps_768 = (path); printf("%.*s", (int)_ps_768.len, _ps_768.data); });
                         printf("%s", " validation error: ");
-                        ({ slop_string _ps_771 = (msg); printf("%.*s\n", (int)_ps_771.len, _ps_771.data); });
+                        ({ slop_string _ps_769 = (msg); printf("%.*s\n", (int)_ps_769.len, _ps_769.data); });
                         return 0;
                     }
                 }
                 SLOP_UNREACHABLE();
             }
-        } else if (!_mv_760.has_value) {
+        } else if (!_mv_758.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_772 = (path); printf("%.*s\n", (int)_ps_772.len, _ps_772.data); });
+            ({ slop_string _ps_770 = (path); printf("%.*s\n", (int)_ps_770.len, _ps_770.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_759.has_value) {
+    } else if (!_mv_757.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_773 = (path); printf("%.*s\n", (int)_ps_773.len, _ps_773.data); });
+        ({ slop_string _ps_771 = (path); printf("%.*s\n", (int)_ps_771.len, _ps_771.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_af_error(slop_arena* arena, slop_string path, snarl_types_ValidatorConfig config, slop_string expected_substring) {
-    __auto_type _mv_774 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-    if (_mv_774.has_value) {
-        __auto_type dg = _mv_774.value;
-        __auto_type _mv_775 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-        if (_mv_775.has_value) {
-            __auto_type sg = _mv_775.value;
-            __auto_type _mv_776 = snarl_validate_data_graph_with_inference(arena, dg, sg, config).result;
-            switch (_mv_776.tag) {
+    __auto_type _mv_772 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+    if (_mv_772.has_value) {
+        __auto_type dg = _mv_772.value;
+        __auto_type _mv_773 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+        if (_mv_773.has_value) {
+            __auto_type sg = _mv_773.value;
+            __auto_type _mv_774 = snarl_validate_data_graph_with_inference(arena, dg, sg, config).result;
+            switch (_mv_774.tag) {
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_776.data.validate_error;
+                    __auto_type msg = _mv_774.data.validate_error;
                     if (std_strlib_contains(msg, expected_substring)) {
                         printf("%s", "  PASS: ");
-                        ({ slop_string _ps_777 = (path); printf("%.*s", (int)_ps_777.len, _ps_777.data); });
+                        ({ slop_string _ps_775 = (path); printf("%.*s", (int)_ps_775.len, _ps_775.data); });
                         printf("%s", " engine error: ");
-                        ({ slop_string _ps_778 = (msg); printf("%.*s\n", (int)_ps_778.len, _ps_778.data); });
+                        ({ slop_string _ps_776 = (msg); printf("%.*s\n", (int)_ps_776.len, _ps_776.data); });
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_779 = (path); printf("%.*s", (int)_ps_779.len, _ps_779.data); });
+                        ({ slop_string _ps_777 = (path); printf("%.*s", (int)_ps_777.len, _ps_777.data); });
                         printf("%s", " engine error message did not contain '");
-                        ({ slop_string _ps_780 = (expected_substring); printf("%.*s", (int)_ps_780.len, _ps_780.data); });
+                        ({ slop_string _ps_778 = (expected_substring); printf("%.*s", (int)_ps_778.len, _ps_778.data); });
                         printf("%s", "': ");
-                        ({ slop_string _ps_781 = (msg); printf("%.*s\n", (int)_ps_781.len, _ps_781.data); });
+                        ({ slop_string _ps_779 = (msg); printf("%.*s\n", (int)_ps_779.len, _ps_779.data); });
                         return 0;
                     }
                 }
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type _ = _mv_776.data.validate_success;
+                    __auto_type _ = _mv_774.data.validate_success;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_782 = (path); printf("%.*s", (int)_ps_782.len, _ps_782.data); });
+                    ({ slop_string _ps_780 = (path); printf("%.*s", (int)_ps_780.len, _ps_780.data); });
                     printf("%s\n", " expected engine error but validation succeeded");
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_775.has_value) {
+        } else if (!_mv_773.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_783 = (path); printf("%.*s\n", (int)_ps_783.len, _ps_783.data); });
+            ({ slop_string _ps_781 = (path); printf("%.*s\n", (int)_ps_781.len, _ps_781.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_774.has_value) {
+    } else if (!_mv_772.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_784 = (path); printf("%.*s\n", (int)_ps_784.len, _ps_784.data); });
+        ({ slop_string _ps_782 = (path); printf("%.*s\n", (int)_ps_782.len, _ps_782.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -1384,14 +1399,14 @@ uint8_t snarl_cli_tests_test_cli_test_af_expression(slop_arena* arena) {
 }
 
 uint8_t snarl_cli_tests_test_cli_test_af_expression_report(slop_arena* arena) {
-    __auto_type _mv_785 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-expression.ttl"));
-    if (_mv_785.has_value) {
-        __auto_type g = _mv_785.value;
-        __auto_type _mv_786 = snarl_validate(arena, g, g);
-        switch (_mv_786.tag) {
+    __auto_type _mv_783 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-expression.ttl"));
+    if (_mv_783.has_value) {
+        __auto_type g = _mv_783.value;
+        __auto_type _mv_784 = snarl_validate(arena, g, g);
+        switch (_mv_784.tag) {
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type report = _mv_786.data.validate_success;
+                __auto_type report = _mv_784.data.validate_success;
                 {
                     __auto_type text = snarl_report_to_string(arena, report);
                     if ((std_strlib_contains(text, SLOP_STR("Source constraint: "))) && (std_strlib_contains(text, SLOP_STR("Person must be verified"))) && (std_strlib_contains(text, SLOP_STR("ExpressionConstraintComponent")))) {
@@ -1399,21 +1414,21 @@ uint8_t snarl_cli_tests_test_cli_test_af_expression_report(slop_arena* arena) {
                         return 1;
                     } else {
                         printf("%s", "  FAIL: sh:expression report is missing sourceConstraint or message:\n");
-                        ({ slop_string _ps_787 = (text); printf("%.*s\n", (int)_ps_787.len, _ps_787.data); });
+                        ({ slop_string _ps_785 = (text); printf("%.*s\n", (int)_ps_785.len, _ps_785.data); });
                         return 0;
                     }
                 }
             }
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_786.data.validate_error;
+                __auto_type msg = _mv_784.data.validate_error;
                 printf("%s", "  FAIL: validation error: ");
-                ({ slop_string _ps_788 = (msg); printf("%.*s\n", (int)_ps_788.len, _ps_788.data); });
+                ({ slop_string _ps_786 = (msg); printf("%.*s\n", (int)_ps_786.len, _ps_786.data); });
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_785.has_value) {
+    } else if (!_mv_783.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/af-expression.ttl");
         return 0;
     }
@@ -1421,14 +1436,14 @@ uint8_t snarl_cli_tests_test_cli_test_af_expression_report(slop_arena* arena) {
 }
 
 uint8_t snarl_cli_tests_test_cli_test_af_report_blank_nodes(slop_arena* arena) {
-    __auto_type _mv_789 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-expression.ttl"));
-    if (_mv_789.has_value) {
-        __auto_type g = _mv_789.value;
-        __auto_type _mv_790 = snarl_validate(arena, g, g);
-        switch (_mv_790.tag) {
+    __auto_type _mv_787 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-expression.ttl"));
+    if (_mv_787.has_value) {
+        __auto_type g = _mv_787.value;
+        __auto_type _mv_788 = snarl_validate(arena, g, g);
+        switch (_mv_788.tag) {
             case snarl_types_ValidatorResult_validate_success:
             {
-                __auto_type report = _mv_790.data.validate_success;
+                __auto_type report = _mv_788.data.validate_success;
                 {
                     __auto_type rg = snarl_report_to_graph(arena, report);
                     slop_option_slop_rdf_rdf_Term no_term = (slop_option_slop_rdf_rdf_Term){.has_value = false};
@@ -1450,9 +1465,9 @@ uint8_t snarl_cli_tests_test_cli_test_af_report_blank_nodes(slop_arena* arena) {
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_791 = (int_to_string(arena, clashes)); printf("%.*s", (int)_ps_791.len, _ps_791.data); });
+                        ({ slop_string _ps_789 = (int_to_string(arena, clashes)); printf("%.*s", (int)_ps_789.len, _ps_789.data); });
                         printf("%s", " of ");
-                        ({ slop_string _ps_792 = (int_to_string(arena, seen)); printf("%.*s", (int)_ps_792.len, _ps_792.data); });
+                        ({ slop_string _ps_790 = (int_to_string(arena, seen)); printf("%.*s", (int)_ps_790.len, _ps_790.data); });
                         printf("%s\n", " sh:sourceConstraint values are report nodes");
                         return 0;
                     }
@@ -1460,14 +1475,14 @@ uint8_t snarl_cli_tests_test_cli_test_af_report_blank_nodes(slop_arena* arena) {
             }
             case snarl_types_ValidatorResult_validate_error:
             {
-                __auto_type msg = _mv_790.data.validate_error;
+                __auto_type msg = _mv_788.data.validate_error;
                 printf("%s", "  FAIL: validation error: ");
-                ({ slop_string _ps_793 = (msg); printf("%.*s\n", (int)_ps_793.len, _ps_793.data); });
+                ({ slop_string _ps_791 = (msg); printf("%.*s\n", (int)_ps_791.len, _ps_791.data); });
                 return 0;
             }
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_789.has_value) {
+    } else if (!_mv_787.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/af-expression.ttl");
         return 0;
     }
@@ -1525,12 +1540,12 @@ uint8_t snarl_cli_tests_test_cli_test_rdf12_triple_term_equality(slop_arena* are
 uint8_t snarl_cli_tests_test_cli_test_rdf12_triple_term_reinfer(slop_arena* arena) {
     {
         __auto_type path = SLOP_STR("fixtures/rdf12-triple-term-equality.ttl");
-        __auto_type _mv_794 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-        if (_mv_794.has_value) {
-            __auto_type dg = _mv_794.value;
-            __auto_type _mv_795 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-            if (_mv_795.has_value) {
-                __auto_type sg = _mv_795.value;
+        __auto_type _mv_792 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+        if (_mv_792.has_value) {
+            __auto_type dg = _mv_792.value;
+            __auto_type _mv_793 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+            if (_mv_793.has_value) {
+                __auto_type sg = _mv_793.value;
                 {
                     __auto_type first = snarl_validate_data_graph_with_inference(arena, dg, sg, snarl_cli_tests_test_cli_af_config(1, 0));
                     __auto_type second = snarl_validate_data_graph_with_inference(arena, first.graph, sg, snarl_cli_tests_test_cli_af_config(1, 0));
@@ -1541,21 +1556,21 @@ uint8_t snarl_cli_tests_test_cli_test_rdf12_triple_term_reinfer(slop_arena* aren
                         return 1;
                     } else {
                         printf("%s", "  FAIL: expected 4 then 0 inferred, got ");
-                        ({ slop_string _ps_796 = (int_to_string(arena, n1)); printf("%.*s", (int)_ps_796.len, _ps_796.data); });
+                        ({ slop_string _ps_794 = (int_to_string(arena, n1)); printf("%.*s", (int)_ps_794.len, _ps_794.data); });
                         printf("%s", " then ");
-                        ({ slop_string _ps_797 = (int_to_string(arena, n2)); printf("%.*s\n", (int)_ps_797.len, _ps_797.data); });
+                        ({ slop_string _ps_795 = (int_to_string(arena, n2)); printf("%.*s\n", (int)_ps_795.len, _ps_795.data); });
                         return 0;
                     }
                 }
-            } else if (!_mv_795.has_value) {
+            } else if (!_mv_793.has_value) {
                 printf("%s", "  FAIL: could not load ");
-                ({ slop_string _ps_798 = (path); printf("%.*s\n", (int)_ps_798.len, _ps_798.data); });
+                ({ slop_string _ps_796 = (path); printf("%.*s\n", (int)_ps_796.len, _ps_796.data); });
                 return 0;
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_794.has_value) {
+        } else if (!_mv_792.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_799 = (path); printf("%.*s\n", (int)_ps_799.len, _ps_799.data); });
+            ({ slop_string _ps_797 = (path); printf("%.*s\n", (int)_ps_797.len, _ps_797.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
@@ -1567,74 +1582,74 @@ uint8_t snarl_cli_tests_test_cli_test_af12_global_rule_af_mode(slop_arena* arena
 }
 
 slop_option_string snarl_cli_tests_test_cli_report_text(slop_arena* arena, slop_string data_path, slop_string shapes_path) {
-    __auto_type _mv_800 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
-    if (_mv_800.has_value) {
-        __auto_type dg = _mv_800.value;
-        __auto_type _mv_801 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
-        if (_mv_801.has_value) {
-            __auto_type sg = _mv_801.value;
-            __auto_type _mv_802 = snarl_validate(arena, dg, sg);
-            switch (_mv_802.tag) {
+    __auto_type _mv_798 = snarl_cli_tests_test_cli_load_test_graph(arena, data_path);
+    if (_mv_798.has_value) {
+        __auto_type dg = _mv_798.value;
+        __auto_type _mv_799 = snarl_cli_tests_test_cli_load_test_graph(arena, shapes_path);
+        if (_mv_799.has_value) {
+            __auto_type sg = _mv_799.value;
+            __auto_type _mv_800 = snarl_validate(arena, dg, sg);
+            switch (_mv_800.tag) {
                 case snarl_types_ValidatorResult_validate_success:
                 {
-                    __auto_type report = _mv_802.data.validate_success;
+                    __auto_type report = _mv_800.data.validate_success;
                     return (slop_option_string){.has_value = 1, .value = snarl_report_to_string(arena, report)};
                 }
                 case snarl_types_ValidatorResult_validate_error:
                 {
-                    __auto_type msg = _mv_802.data.validate_error;
+                    __auto_type msg = _mv_800.data.validate_error;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_803 = (shapes_path); printf("%.*s", (int)_ps_803.len, _ps_803.data); });
+                    ({ slop_string _ps_801 = (shapes_path); printf("%.*s", (int)_ps_801.len, _ps_801.data); });
                     printf("%s", " engine error: ");
-                    ({ slop_string _ps_804 = (msg); printf("%.*s\n", (int)_ps_804.len, _ps_804.data); });
+                    ({ slop_string _ps_802 = (msg); printf("%.*s\n", (int)_ps_802.len, _ps_802.data); });
                     return (slop_option_string){.has_value = false};
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_801.has_value) {
+        } else if (!_mv_799.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_805 = (shapes_path); printf("%.*s\n", (int)_ps_805.len, _ps_805.data); });
+            ({ slop_string _ps_803 = (shapes_path); printf("%.*s\n", (int)_ps_803.len, _ps_803.data); });
             return (slop_option_string){.has_value = false};
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_800.has_value) {
+    } else if (!_mv_798.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_806 = (data_path); printf("%.*s\n", (int)_ps_806.len, _ps_806.data); });
+        ({ slop_string _ps_804 = (data_path); printf("%.*s\n", (int)_ps_804.len, _ps_804.data); });
         return (slop_option_string){.has_value = false};
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_same_report(slop_arena* arena, slop_string data_path, slop_string shapes_a, slop_string shapes_b, slop_string expected_marker) {
-    __auto_type _mv_807 = snarl_cli_tests_test_cli_report_text(arena, data_path, shapes_a);
-    if (_mv_807.has_value) {
-        __auto_type a = _mv_807.value;
-        __auto_type _mv_808 = snarl_cli_tests_test_cli_report_text(arena, data_path, shapes_b);
-        if (_mv_808.has_value) {
-            __auto_type b = _mv_808.value;
+    __auto_type _mv_805 = snarl_cli_tests_test_cli_report_text(arena, data_path, shapes_a);
+    if (_mv_805.has_value) {
+        __auto_type a = _mv_805.value;
+        __auto_type _mv_806 = snarl_cli_tests_test_cli_report_text(arena, data_path, shapes_b);
+        if (_mv_806.has_value) {
+            __auto_type b = _mv_806.value;
             if (string_eq(a, b) && std_strlib_contains(a, expected_marker)) {
                 printf("%s", "  PASS: ");
-                ({ slop_string _ps_809 = (data_path); printf("%.*s", (int)_ps_809.len, _ps_809.data); });
+                ({ slop_string _ps_807 = (data_path); printf("%.*s", (int)_ps_807.len, _ps_807.data); });
                 printf("%s", " validates the same against ");
-                ({ slop_string _ps_810 = (shapes_a); printf("%.*s", (int)_ps_810.len, _ps_810.data); });
+                ({ slop_string _ps_808 = (shapes_a); printf("%.*s", (int)_ps_808.len, _ps_808.data); });
                 printf("%s", " and ");
-                ({ slop_string _ps_811 = (shapes_b); printf("%.*s\n", (int)_ps_811.len, _ps_811.data); });
+                ({ slop_string _ps_809 = (shapes_b); printf("%.*s\n", (int)_ps_809.len, _ps_809.data); });
                 return 1;
             } else {
                 printf("%s", "  FAIL: ");
-                ({ slop_string _ps_812 = (data_path); printf("%.*s", (int)_ps_812.len, _ps_812.data); });
+                ({ slop_string _ps_810 = (data_path); printf("%.*s", (int)_ps_810.len, _ps_810.data); });
                 printf("%s", " reports differ, or lack '");
-                ({ slop_string _ps_813 = (expected_marker); printf("%.*s", (int)_ps_813.len, _ps_813.data); });
+                ({ slop_string _ps_811 = (expected_marker); printf("%.*s", (int)_ps_811.len, _ps_811.data); });
                 printf("%s", "':\n");
-                ({ slop_string _ps_814 = (a); printf("%.*s\n", (int)_ps_814.len, _ps_814.data); });
-                ({ slop_string _ps_815 = (b); printf("%.*s\n", (int)_ps_815.len, _ps_815.data); });
+                ({ slop_string _ps_812 = (a); printf("%.*s\n", (int)_ps_812.len, _ps_812.data); });
+                ({ slop_string _ps_813 = (b); printf("%.*s\n", (int)_ps_813.len, _ps_813.data); });
                 return 0;
             }
-        } else if (!_mv_808.has_value) {
+        } else if (!_mv_806.has_value) {
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_807.has_value) {
+    } else if (!_mv_805.has_value) {
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -1702,33 +1717,33 @@ uint8_t snarl_cli_tests_test_cli_has_inferred(slop_arena* arena, slop_list_snarl
 }
 
 int64_t snarl_cli_tests_test_cli_infer_count(slop_arena* arena, slop_string path, snarl_types_ValidatorConfig config) {
-    __auto_type _mv_816 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-    if (_mv_816.has_value) {
-        __auto_type dg = _mv_816.value;
-        __auto_type _mv_817 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-        if (_mv_817.has_value) {
-            __auto_type sg = _mv_817.value;
-            __auto_type _mv_818 = snarl_infer(arena, dg, sg, config);
-            switch (_mv_818.tag) {
+    __auto_type _mv_814 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+    if (_mv_814.has_value) {
+        __auto_type dg = _mv_814.value;
+        __auto_type _mv_815 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+        if (_mv_815.has_value) {
+            __auto_type sg = _mv_815.value;
+            __auto_type _mv_816 = snarl_infer(arena, dg, sg, config);
+            switch (_mv_816.tag) {
                 case snarl_rules_InferResult_infer_success:
                 {
-                    __auto_type out = _mv_818.data.infer_success;
+                    __auto_type out = _mv_816.data.infer_success;
                     return ((int64_t)((out.inferred).len));
                 }
                 case snarl_rules_InferResult_infer_error:
                 {
-                    __auto_type msg = _mv_818.data.infer_error;
+                    __auto_type msg = _mv_816.data.infer_error;
                     printf("%s", "  infer error: ");
-                    ({ slop_string _ps_819 = (msg); printf("%.*s\n", (int)_ps_819.len, _ps_819.data); });
+                    ({ slop_string _ps_817 = (msg); printf("%.*s\n", (int)_ps_817.len, _ps_817.data); });
                     return -1;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_817.has_value) {
+        } else if (!_mv_815.has_value) {
             return -1;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_816.has_value) {
+    } else if (!_mv_814.has_value) {
         return -1;
     }
     SLOP_UNREACHABLE();
@@ -1739,116 +1754,116 @@ uint8_t snarl_cli_tests_test_cli_assert_infer_count(slop_arena* arena, slop_stri
         __auto_type got = snarl_cli_tests_test_cli_infer_count(arena, path, config);
         if (got == expected) {
             printf("%s", "  PASS: ");
-            (void)(({ slop_string _ps_820 = (label); printf("%.*s", (int)_ps_820.len, _ps_820.data); }));
+            (void)(({ slop_string _ps_818 = (label); printf("%.*s", (int)_ps_818.len, _ps_818.data); }));
             printf("%s", ": ");
-            (void)(({ slop_string _ps_821 = (int_to_string(arena, got)); printf("%.*s", (int)_ps_821.len, _ps_821.data); }));
+            (void)(({ slop_string _ps_819 = (int_to_string(arena, got)); printf("%.*s", (int)_ps_819.len, _ps_819.data); }));
             printf("%s\n", " inferred");
             return 1;
         } else {
             printf("%s", "  FAIL: ");
-            (void)(({ slop_string _ps_822 = (label); printf("%.*s", (int)_ps_822.len, _ps_822.data); }));
+            (void)(({ slop_string _ps_820 = (label); printf("%.*s", (int)_ps_820.len, _ps_820.data); }));
             printf("%s", ": expected ");
-            (void)(({ slop_string _ps_823 = (int_to_string(arena, expected)); printf("%.*s", (int)_ps_823.len, _ps_823.data); }));
+            (void)(({ slop_string _ps_821 = (int_to_string(arena, expected)); printf("%.*s", (int)_ps_821.len, _ps_821.data); }));
             printf("%s", " inferred, got ");
-            (void)(({ slop_string _ps_824 = (int_to_string(arena, got)); printf("%.*s\n", (int)_ps_824.len, _ps_824.data); }));
+            (void)(({ slop_string _ps_822 = (int_to_string(arena, got)); printf("%.*s\n", (int)_ps_822.len, _ps_822.data); }));
             return 0;
         }
     }
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_infer_error(slop_arena* arena, slop_string path, snarl_types_ValidatorConfig config, slop_string expected_substring) {
-    __auto_type _mv_825 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-    if (_mv_825.has_value) {
-        __auto_type dg = _mv_825.value;
-        __auto_type _mv_826 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-        if (_mv_826.has_value) {
-            __auto_type sg = _mv_826.value;
-            __auto_type _mv_827 = snarl_infer(arena, dg, sg, config);
-            switch (_mv_827.tag) {
+    __auto_type _mv_823 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+    if (_mv_823.has_value) {
+        __auto_type dg = _mv_823.value;
+        __auto_type _mv_824 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+        if (_mv_824.has_value) {
+            __auto_type sg = _mv_824.value;
+            __auto_type _mv_825 = snarl_infer(arena, dg, sg, config);
+            switch (_mv_825.tag) {
                 case snarl_rules_InferResult_infer_error:
                 {
-                    __auto_type msg = _mv_827.data.infer_error;
+                    __auto_type msg = _mv_825.data.infer_error;
                     if (std_strlib_contains(msg, expected_substring)) {
                         printf("%s", "  PASS: ");
-                        ({ slop_string _ps_828 = (path); printf("%.*s", (int)_ps_828.len, _ps_828.data); });
+                        ({ slop_string _ps_826 = (path); printf("%.*s", (int)_ps_826.len, _ps_826.data); });
                         printf("%s", " infer error: ");
-                        ({ slop_string _ps_829 = (msg); printf("%.*s\n", (int)_ps_829.len, _ps_829.data); });
+                        ({ slop_string _ps_827 = (msg); printf("%.*s\n", (int)_ps_827.len, _ps_827.data); });
                         return 1;
                     } else {
                         printf("%s", "  FAIL: ");
-                        ({ slop_string _ps_830 = (path); printf("%.*s", (int)_ps_830.len, _ps_830.data); });
+                        ({ slop_string _ps_828 = (path); printf("%.*s", (int)_ps_828.len, _ps_828.data); });
                         printf("%s", " infer error did not contain '");
-                        ({ slop_string _ps_831 = (expected_substring); printf("%.*s", (int)_ps_831.len, _ps_831.data); });
+                        ({ slop_string _ps_829 = (expected_substring); printf("%.*s", (int)_ps_829.len, _ps_829.data); });
                         printf("%s", "': ");
-                        ({ slop_string _ps_832 = (msg); printf("%.*s\n", (int)_ps_832.len, _ps_832.data); });
+                        ({ slop_string _ps_830 = (msg); printf("%.*s\n", (int)_ps_830.len, _ps_830.data); });
                         return 0;
                     }
                 }
                 case snarl_rules_InferResult_infer_success:
                 {
-                    __auto_type _ = _mv_827.data.infer_success;
+                    __auto_type _ = _mv_825.data.infer_success;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_833 = (path); printf("%.*s", (int)_ps_833.len, _ps_833.data); });
+                    ({ slop_string _ps_831 = (path); printf("%.*s", (int)_ps_831.len, _ps_831.data); });
                     printf("%s\n", " expected an infer error but inference succeeded");
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_826.has_value) {
+        } else if (!_mv_824.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_834 = (path); printf("%.*s\n", (int)_ps_834.len, _ps_834.data); });
+            ({ slop_string _ps_832 = (path); printf("%.*s\n", (int)_ps_832.len, _ps_832.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_825.has_value) {
+    } else if (!_mv_823.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_835 = (path); printf("%.*s\n", (int)_ps_835.len, _ps_835.data); });
+        ({ slop_string _ps_833 = (path); printf("%.*s\n", (int)_ps_833.len, _ps_833.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
 }
 
 uint8_t snarl_cli_tests_test_cli_assert_deferred(slop_arena* arena, slop_string label, slop_string path, snarl_types_ValidatorConfig config, int64_t expected_inferred, int64_t expected_deferred, slop_string rule, slop_string shape, double shape_order, double rule_order) {
-    __auto_type _mv_836 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
-    if (_mv_836.has_value) {
-        __auto_type dg = _mv_836.value;
-        __auto_type _mv_837 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
-        if (_mv_837.has_value) {
-            __auto_type sg = _mv_837.value;
-            __auto_type _mv_838 = snarl_infer(arena, dg, sg, config);
-            switch (_mv_838.tag) {
+    __auto_type _mv_834 = snarl_cli_tests_test_cli_load_test_data_graph(arena, path);
+    if (_mv_834.has_value) {
+        __auto_type dg = _mv_834.value;
+        __auto_type _mv_835 = snarl_cli_tests_test_cli_load_test_graph(arena, path);
+        if (_mv_835.has_value) {
+            __auto_type sg = _mv_835.value;
+            __auto_type _mv_836 = snarl_infer(arena, dg, sg, config);
+            switch (_mv_836.tag) {
                 case snarl_rules_InferResult_infer_success:
                 {
-                    __auto_type out = _mv_838.data.infer_success;
+                    __auto_type out = _mv_836.data.infer_success;
                     {
                         uint8_t ok = ((((int64_t)((out.inferred).len)) == expected_inferred) && (((int64_t)((out.deferred).len)) == expected_deferred));
                         if (ok && (expected_deferred > 0)) {
-                            __auto_type _mv_839 = ({ __auto_type _lst = out.deferred; size_t _idx = (size_t)0; slop_option_snarl_rules_DeferredRule _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
-                            if (_mv_839.has_value) {
-                                __auto_type d = _mv_839.value;
+                            __auto_type _mv_837 = ({ __auto_type _lst = out.deferred; size_t _idx = (size_t)0; slop_option_snarl_rules_DeferredRule _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; });
+                            if (_mv_837.has_value) {
+                                __auto_type d = _mv_837.value;
                                 if (!(((rdf_term_eq(d.rule, snarl_cli_tests_test_cli_ex_iri(arena, rule)) && rdf_term_eq(d.shape, snarl_cli_tests_test_cli_ex_iri(arena, shape))) && ((d.order.shape_order == shape_order) && (d.order.rule_order == rule_order))))) {
                                     ok = 0;
                                 }
-                            } else if (!_mv_839.has_value) {
+                            } else if (!_mv_837.has_value) {
                                 ok = 0;
                             }
                         }
                         if (ok) {
                             printf("%s", "  PASS: ");
-                            ({ slop_string _ps_840 = (label); printf("%.*s", (int)_ps_840.len, _ps_840.data); });
+                            ({ slop_string _ps_838 = (label); printf("%.*s", (int)_ps_838.len, _ps_838.data); });
                             printf("%s", ": ");
-                            ({ slop_string _ps_841 = (int_to_string(arena, ((int64_t)((out.inferred).len)))); printf("%.*s", (int)_ps_841.len, _ps_841.data); });
+                            ({ slop_string _ps_839 = (int_to_string(arena, ((int64_t)((out.inferred).len)))); printf("%.*s", (int)_ps_839.len, _ps_839.data); });
                             printf("%s", " inferred, ");
-                            ({ slop_string _ps_842 = (int_to_string(arena, ((int64_t)((out.deferred).len)))); printf("%.*s", (int)_ps_842.len, _ps_842.data); });
+                            ({ slop_string _ps_840 = (int_to_string(arena, ((int64_t)((out.deferred).len)))); printf("%.*s", (int)_ps_840.len, _ps_840.data); });
                             printf("%s\n", " deferred");
                             return 1;
                         } else {
                             printf("%s", "  FAIL: ");
-                            ({ slop_string _ps_843 = (label); printf("%.*s", (int)_ps_843.len, _ps_843.data); });
+                            ({ slop_string _ps_841 = (label); printf("%.*s", (int)_ps_841.len, _ps_841.data); });
                             printf("%s", ": got ");
-                            ({ slop_string _ps_844 = (int_to_string(arena, ((int64_t)((out.inferred).len)))); printf("%.*s", (int)_ps_844.len, _ps_844.data); });
+                            ({ slop_string _ps_842 = (int_to_string(arena, ((int64_t)((out.inferred).len)))); printf("%.*s", (int)_ps_842.len, _ps_842.data); });
                             printf("%s", " inferred, ");
-                            ({ slop_string _ps_845 = (int_to_string(arena, ((int64_t)((out.deferred).len)))); printf("%.*s", (int)_ps_845.len, _ps_845.data); });
+                            ({ slop_string _ps_843 = (int_to_string(arena, ((int64_t)((out.deferred).len)))); printf("%.*s", (int)_ps_843.len, _ps_843.data); });
                             printf("%s\n", " deferred, or the deferred rule is not the expected one");
                             return 0;
                         }
@@ -1856,24 +1871,24 @@ uint8_t snarl_cli_tests_test_cli_assert_deferred(slop_arena* arena, slop_string 
                 }
                 case snarl_rules_InferResult_infer_error:
                 {
-                    __auto_type msg = _mv_838.data.infer_error;
+                    __auto_type msg = _mv_836.data.infer_error;
                     printf("%s", "  FAIL: ");
-                    ({ slop_string _ps_846 = (label); printf("%.*s", (int)_ps_846.len, _ps_846.data); });
+                    ({ slop_string _ps_844 = (label); printf("%.*s", (int)_ps_844.len, _ps_844.data); });
                     printf("%s", " infer error: ");
-                    ({ slop_string _ps_847 = (msg); printf("%.*s\n", (int)_ps_847.len, _ps_847.data); });
+                    ({ slop_string _ps_845 = (msg); printf("%.*s\n", (int)_ps_845.len, _ps_845.data); });
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_837.has_value) {
+        } else if (!_mv_835.has_value) {
             printf("%s", "  FAIL: could not load ");
-            ({ slop_string _ps_848 = (path); printf("%.*s\n", (int)_ps_848.len, _ps_848.data); });
+            ({ slop_string _ps_846 = (path); printf("%.*s\n", (int)_ps_846.len, _ps_846.data); });
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_836.has_value) {
+    } else if (!_mv_834.has_value) {
         printf("%s", "  FAIL: could not load ");
-        ({ slop_string _ps_849 = (path); printf("%.*s\n", (int)_ps_849.len, _ps_849.data); });
+        ({ slop_string _ps_847 = (path); printf("%.*s\n", (int)_ps_847.len, _ps_847.data); });
         return 0;
     }
     SLOP_UNREACHABLE();
@@ -1900,19 +1915,19 @@ uint8_t snarl_cli_tests_test_cli_test_defer_follows_order_range(slop_arena* aren
 }
 
 uint8_t snarl_cli_tests_test_cli_test_defer_validate_entailment(slop_arena* arena) {
-    __auto_type _mv_850 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-sparql-entailment.ttl"));
-    if (_mv_850.has_value) {
-        __auto_type dg = _mv_850.value;
-        __auto_type _mv_851 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-sparql-entailment.ttl"));
-        if (_mv_851.has_value) {
-            __auto_type sg = _mv_851.value;
+    __auto_type _mv_848 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-sparql-entailment.ttl"));
+    if (_mv_848.has_value) {
+        __auto_type dg = _mv_848.value;
+        __auto_type _mv_849 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-sparql-entailment.ttl"));
+        if (_mv_849.has_value) {
+            __auto_type sg = _mv_849.value;
             {
                 __auto_type outcome = snarl_validate_data_graph_with_inference(arena, dg, sg, snarl_cli_tests_test_cli_rule_config(0, 0, 1, snarl_cli_tests_test_cli_no_order(), snarl_cli_tests_test_cli_no_order()));
-                __auto_type _mv_852 = outcome.result;
-                switch (_mv_852.tag) {
+                __auto_type _mv_850 = outcome.result;
+                switch (_mv_850.tag) {
                     case snarl_types_ValidatorResult_validate_success:
                     {
-                        __auto_type _ = _mv_852.data.validate_success;
+                        __auto_type _ = _mv_850.data.validate_success;
                         if ((((int64_t)((outcome.inferred).len)) == 1) && ((((int64_t)((outcome.deferred).len)) == 1) && ({ __auto_type _mv = ({ __auto_type _lst = outcome.deferred; size_t _idx = (size_t)0; slop_option_snarl_rules_DeferredRule _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; }); _mv.has_value ? ({ __auto_type d = _mv.value; rdf_term_eq(d.rule, snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("SparqlRule"))); }) : (0); }))) {
                             printf("%s\n", "  PASS: validation with deferral reports the SPARQL rule in the outcome");
                             return 1;
@@ -1923,20 +1938,20 @@ uint8_t snarl_cli_tests_test_cli_test_defer_validate_entailment(slop_arena* aren
                     }
                     case snarl_types_ValidatorResult_validate_error:
                     {
-                        __auto_type msg = _mv_852.data.validate_error;
+                        __auto_type msg = _mv_850.data.validate_error;
                         printf("%s", "  FAIL: validation with deferral: ");
-                        ({ slop_string _ps_853 = (msg); printf("%.*s\n", (int)_ps_853.len, _ps_853.data); });
+                        ({ slop_string _ps_851 = (msg); printf("%.*s\n", (int)_ps_851.len, _ps_851.data); });
                         return 0;
                     }
                 }
                 SLOP_UNREACHABLE();
             }
-        } else if (!_mv_851.has_value) {
+        } else if (!_mv_849.has_value) {
             printf("%s\n", "  FAIL: could not load fixtures/af-sparql-entailment.ttl");
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_850.has_value) {
+    } else if (!_mv_848.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/af-sparql-entailment.ttl");
         return 0;
     }
@@ -1985,18 +2000,18 @@ uint8_t snarl_cli_tests_test_cli_test_order_range_bounds(slop_arena* arena) {
 }
 
 slop_option_snarl_rules_InferOutput snarl_cli_tests_test_cli_infer_step(slop_arena* arena, snarl_data_graph_SnarlDataGraph dg, slop_rdf_index_IndexedGraph sg, double lo, double hi) {
-    __auto_type _mv_854 = snarl_infer(arena, dg, sg, snarl_cli_tests_test_cli_rule_config(1, 0, 0, snarl_cli_tests_test_cli_order_key(0.0, lo), snarl_cli_tests_test_cli_order_key(0.0, hi)));
-    switch (_mv_854.tag) {
+    __auto_type _mv_852 = snarl_infer(arena, dg, sg, snarl_cli_tests_test_cli_rule_config(1, 0, 0, snarl_cli_tests_test_cli_order_key(0.0, lo), snarl_cli_tests_test_cli_order_key(0.0, hi)));
+    switch (_mv_852.tag) {
         case snarl_rules_InferResult_infer_success:
         {
-            __auto_type out = _mv_854.data.infer_success;
+            __auto_type out = _mv_852.data.infer_success;
             return (slop_option_snarl_rules_InferOutput){.has_value = 1, .value = out};
         }
         case snarl_rules_InferResult_infer_error:
         {
-            __auto_type msg = _mv_854.data.infer_error;
+            __auto_type msg = _mv_852.data.infer_error;
             printf("%s", "  infer error: ");
-            ({ slop_string _ps_855 = (msg); printf("%.*s\n", (int)_ps_855.len, _ps_855.data); });
+            ({ slop_string _ps_853 = (msg); printf("%.*s\n", (int)_ps_853.len, _ps_853.data); });
             return (slop_option_snarl_rules_InferOutput){.has_value = false};
         }
     }
@@ -2004,21 +2019,41 @@ slop_option_snarl_rules_InferOutput snarl_cli_tests_test_cli_infer_step(slop_are
 }
 
 uint8_t snarl_cli_tests_test_cli_test_order_range_stepping(slop_arena* arena) {
-    __auto_type _mv_856 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-order-range.ttl"));
-    if (_mv_856.has_value) {
-        __auto_type dg0 = _mv_856.value;
-        __auto_type _mv_857 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-order-range.ttl"));
-        if (_mv_857.has_value) {
-            __auto_type sg = _mv_857.value;
+    __auto_type _mv_854 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-order-range.ttl"));
+    if (_mv_854.has_value) {
+        __auto_type dg0 = _mv_854.value;
+        __auto_type _mv_855 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-order-range.ttl"));
+        if (_mv_855.has_value) {
+            __auto_type sg = _mv_855.value;
             {
                 __auto_type t = rdf_make_literal(arena, SLOP_STR("true"), (slop_option_string){.has_value = 1, .value = SLOP_STR("http://www.w3.org/2001/XMLSchema#boolean")}, ((slop_option_string){.has_value = false}));
                 uint8_t ok = 1;
                 __auto_type dg = dg0;
-                __auto_type _mv_858 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 1.0, 1.0);
+                __auto_type _mv_856 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 1.0, 1.0);
+                if (_mv_856.has_value) {
+                    __auto_type out = _mv_856.value;
+                    dg = out.graph;
+                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("a"), t)))) {
+                        ok = 0;
+                    }
+                } else if (!_mv_856.has_value) {
+                    ok = 0;
+                }
+                __auto_type _mv_857 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 2.0, 2.0);
+                if (_mv_857.has_value) {
+                    __auto_type out = _mv_857.value;
+                    dg = out.graph;
+                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("b"), t)))) {
+                        ok = 0;
+                    }
+                } else if (!_mv_857.has_value) {
+                    ok = 0;
+                }
+                __auto_type _mv_858 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 3.0, 3.0);
                 if (_mv_858.has_value) {
                     __auto_type out = _mv_858.value;
                     dg = out.graph;
-                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("a"), t)))) {
+                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("d"), t)))) {
                         ok = 0;
                     }
                 } else if (!_mv_858.has_value) {
@@ -2028,30 +2063,10 @@ uint8_t snarl_cli_tests_test_cli_test_order_range_stepping(slop_arena* arena) {
                 if (_mv_859.has_value) {
                     __auto_type out = _mv_859.value;
                     dg = out.graph;
-                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("b"), t)))) {
-                        ok = 0;
-                    }
-                } else if (!_mv_859.has_value) {
-                    ok = 0;
-                }
-                __auto_type _mv_860 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 3.0, 3.0);
-                if (_mv_860.has_value) {
-                    __auto_type out = _mv_860.value;
-                    dg = out.graph;
-                    if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("d"), t)))) {
-                        ok = 0;
-                    }
-                } else if (!_mv_860.has_value) {
-                    ok = 0;
-                }
-                __auto_type _mv_861 = snarl_cli_tests_test_cli_infer_step(arena, dg, sg, 2.0, 2.0);
-                if (_mv_861.has_value) {
-                    __auto_type out = _mv_861.value;
-                    dg = out.graph;
                     if (!(((((int64_t)((out.inferred).len)) == 1) && snarl_cli_tests_test_cli_triple_inferred(arena, out.inferred, SLOP_STR("n"), SLOP_STR("c"), t)))) {
                         ok = 0;
                     }
-                } else if (!_mv_861.has_value) {
+                } else if (!_mv_859.has_value) {
                     ok = 0;
                 }
                 if (ok) {
@@ -2062,12 +2077,12 @@ uint8_t snarl_cli_tests_test_cli_test_order_range_stepping(slop_arena* arena) {
                     return 0;
                 }
             }
-        } else if (!_mv_857.has_value) {
+        } else if (!_mv_855.has_value) {
             printf("%s\n", "  FAIL: could not load fixtures/af-order-range.ttl");
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_856.has_value) {
+    } else if (!_mv_854.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/af-order-range.ttl");
         return 0;
     }
@@ -2091,17 +2106,17 @@ uint8_t snarl_cli_tests_test_cli_triple_inferred(slop_arena* arena, slop_list_sn
 }
 
 uint8_t snarl_cli_tests_test_cli_test_attribution(slop_arena* arena) {
-    __auto_type _mv_862 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-attribution.ttl"));
-    if (_mv_862.has_value) {
-        __auto_type dg = _mv_862.value;
-        __auto_type _mv_863 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-attribution.ttl"));
-        if (_mv_863.has_value) {
-            __auto_type sg = _mv_863.value;
-            __auto_type _mv_864 = snarl_infer(arena, dg, sg, snarl_cli_tests_test_cli_rule_config(1, 0, 0, snarl_cli_tests_test_cli_no_order(), snarl_cli_tests_test_cli_no_order()));
-            switch (_mv_864.tag) {
+    __auto_type _mv_860 = snarl_cli_tests_test_cli_load_test_data_graph(arena, SLOP_STR("fixtures/af-attribution.ttl"));
+    if (_mv_860.has_value) {
+        __auto_type dg = _mv_860.value;
+        __auto_type _mv_861 = snarl_cli_tests_test_cli_load_test_graph(arena, SLOP_STR("fixtures/af-attribution.ttl"));
+        if (_mv_861.has_value) {
+            __auto_type sg = _mv_861.value;
+            __auto_type _mv_862 = snarl_infer(arena, dg, sg, snarl_cli_tests_test_cli_rule_config(1, 0, 0, snarl_cli_tests_test_cli_no_order(), snarl_cli_tests_test_cli_no_order()));
+            switch (_mv_862.tag) {
                 case snarl_rules_InferResult_infer_success:
                 {
-                    __auto_type out = _mv_864.data.infer_success;
+                    __auto_type out = _mv_862.data.infer_success;
                     {
                         __auto_type inf = out.inferred;
                         if ((((int64_t)((inf).len)) == 5) && ((snarl_cli_tests_test_cli_has_inferred(arena, inf, SLOP_STR("n1"), SLOP_STR("p"), snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("v")), SLOP_STR("RuleA"), SLOP_STR("n1")) && snarl_cli_tests_test_cli_has_inferred(arena, inf, SLOP_STR("n2"), SLOP_STR("p"), snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("v")), SLOP_STR("RuleA"), SLOP_STR("n2"))) && ((snarl_cli_tests_test_cli_has_inferred(arena, inf, SLOP_STR("n1"), SLOP_STR("q"), snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("w")), SLOP_STR("RuleB"), SLOP_STR("n1")) && snarl_cli_tests_test_cli_has_inferred(arena, inf, SLOP_STR("n2"), SLOP_STR("q"), snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("w")), SLOP_STR("RuleB"), SLOP_STR("n2"))) && (snarl_cli_tests_test_cli_has_inferred(arena, inf, SLOP_STR("shared"), SLOP_STR("from"), snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("k")), SLOP_STR("RuleD"), SLOP_STR("n1")) && ({ __auto_type _mv = ({ __auto_type _lst = inf; size_t _idx = (size_t)0; slop_option_snarl_rules_InferredTriple _r = {0}; if (_idx < _lst.len) { _r.has_value = true; _r.value = _lst.data[_idx]; } else { _r.has_value = false; } _r; }); _mv.has_value ? ({ __auto_type first = _mv.value; rdf_term_eq(first.rule, snarl_cli_tests_test_cli_ex_iri(arena, SLOP_STR("RuleA"))); }) : (0); }))))) {
@@ -2109,20 +2124,20 @@ uint8_t snarl_cli_tests_test_cli_test_attribution(slop_arena* arena) {
                             return 1;
                         } else {
                             printf("%s", "  FAIL: attribution: ");
-                            ({ slop_string _ps_865 = (int_to_string(arena, ((int64_t)((inf).len)))); printf("%.*s", (int)_ps_865.len, _ps_865.data); });
+                            ({ slop_string _ps_863 = (int_to_string(arena, ((int64_t)((inf).len)))); printf("%.*s", (int)_ps_863.len, _ps_863.data); });
                             printf("%s\n", " inferred, or a wrong rule or focus node");
                             {
                                 __auto_type _coll = inf;
                                 for (size_t _i = 0; _i < _coll.len; _i++) {
                                     __auto_type it = _coll.data[_i];
                                     printf("%s", "    ");
-                                    ({ slop_string _ps_866 = (snarl_cli_tests_test_cli_term_display(arena, it.triple.subject)); printf("%.*s", (int)_ps_866.len, _ps_866.data); });
+                                    ({ slop_string _ps_864 = (snarl_cli_tests_test_cli_term_display(arena, it.triple.subject)); printf("%.*s", (int)_ps_864.len, _ps_864.data); });
                                     printf("%s", " ");
-                                    ({ slop_string _ps_867 = (snarl_cli_tests_test_cli_term_display(arena, it.triple.predicate)); printf("%.*s", (int)_ps_867.len, _ps_867.data); });
+                                    ({ slop_string _ps_865 = (snarl_cli_tests_test_cli_term_display(arena, it.triple.predicate)); printf("%.*s", (int)_ps_865.len, _ps_865.data); });
                                     printf("%s", " by ");
-                                    ({ slop_string _ps_868 = (snarl_cli_tests_test_cli_term_display(arena, it.rule)); printf("%.*s", (int)_ps_868.len, _ps_868.data); });
+                                    ({ slop_string _ps_866 = (snarl_cli_tests_test_cli_term_display(arena, it.rule)); printf("%.*s", (int)_ps_866.len, _ps_866.data); });
                                     printf("%s", " for ");
-                                    ({ slop_string _ps_869 = (snarl_cli_tests_test_cli_term_display(arena, it.focus_node)); printf("%.*s\n", (int)_ps_869.len, _ps_869.data); });
+                                    ({ slop_string _ps_867 = (snarl_cli_tests_test_cli_term_display(arena, it.focus_node)); printf("%.*s\n", (int)_ps_867.len, _ps_867.data); });
                                 }
                             }
                             return 0;
@@ -2131,19 +2146,19 @@ uint8_t snarl_cli_tests_test_cli_test_attribution(slop_arena* arena) {
                 }
                 case snarl_rules_InferResult_infer_error:
                 {
-                    __auto_type msg = _mv_864.data.infer_error;
+                    __auto_type msg = _mv_862.data.infer_error;
                     printf("%s", "  FAIL: attribution: infer error: ");
-                    ({ slop_string _ps_870 = (msg); printf("%.*s\n", (int)_ps_870.len, _ps_870.data); });
+                    ({ slop_string _ps_868 = (msg); printf("%.*s\n", (int)_ps_868.len, _ps_868.data); });
                     return 0;
                 }
             }
             SLOP_UNREACHABLE();
-        } else if (!_mv_863.has_value) {
+        } else if (!_mv_861.has_value) {
             printf("%s\n", "  FAIL: could not load fixtures/af-attribution.ttl");
             return 0;
         }
         SLOP_UNREACHABLE();
-    } else if (!_mv_862.has_value) {
+    } else if (!_mv_860.has_value) {
         printf("%s\n", "  FAIL: could not load fixtures/af-attribution.ttl");
         return 0;
     }
@@ -2151,11 +2166,11 @@ uint8_t snarl_cli_tests_test_cli_test_attribution(slop_arena* arena) {
 }
 
 slop_string snarl_cli_tests_test_cli_term_display(slop_arena* arena, slop_rdf_rdf_Term t) {
-    __auto_type _mv_871 = t;
-    switch (_mv_871.tag) {
+    __auto_type _mv_869 = t;
+    switch (_mv_869.tag) {
         case slop_rdf_rdf_Term_term_iri:
         {
-            __auto_type iri = _mv_871.data.term_iri;
+            __auto_type iri = _mv_869.data.term_iri;
             return iri.value;
         }
         default: {
@@ -2203,6 +2218,21 @@ int main(int argc, char** _c_argv) {
                 failed = (failed + 1);
             }
             if (snarl_cli_tests_test_cli_test_datatype_violation(arena)) {
+                passed = (passed + 1);
+            } else {
+                failed = (failed + 1);
+            }
+            if (snarl_cli_tests_test_cli_test_datatype_lexical_valid(arena)) {
+                passed = (passed + 1);
+            } else {
+                failed = (failed + 1);
+            }
+            if (snarl_cli_tests_test_cli_test_datatype_lexical_invalid(arena)) {
+                passed = (passed + 1);
+            } else {
+                failed = (failed + 1);
+            }
+            if (snarl_cli_tests_test_cli_test_datatype_lexical_ordering(arena)) {
                 passed = (passed + 1);
             } else {
                 failed = (failed + 1);
@@ -2703,9 +2733,9 @@ int main(int argc, char** _c_argv) {
             }
             printf("%s\n", "");
             printf("%s\n", "---");
-            (void)(({ slop_string _ps_872 = (int_to_string(arena, passed)); printf("%.*s", (int)_ps_872.len, _ps_872.data); }));
+            (void)(({ slop_string _ps_870 = (int_to_string(arena, passed)); printf("%.*s", (int)_ps_870.len, _ps_870.data); }));
             printf("%s", " passed, ");
-            (void)(({ slop_string _ps_873 = (int_to_string(arena, failed)); printf("%.*s", (int)_ps_873.len, _ps_873.data); }));
+            (void)(({ slop_string _ps_871 = (int_to_string(arena, failed)); printf("%.*s", (int)_ps_871.len, _ps_871.data); }));
             printf("%s\n", " failed");
             if (failed == 0) {
                 {

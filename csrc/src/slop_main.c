@@ -14,12 +14,12 @@ void snarl_cli_main_write_inferred(slop_arena* arena, slop_string path, slop_lis
 void snarl_cli_main_write_report(slop_arena* arena, slop_string path, snarl_types_ValidationReport report, uint8_t quiet);
 int main(int argc, char** _c_argv);
 
-typedef struct { snarl_data_graph_SnarlDataGraph* dg; slop_arena* arena; } snarl_cli_main__lambda_682_env_t;
+typedef struct { snarl_data_graph_SnarlDataGraph* dg; slop_arena* arena; } snarl_cli_main__lambda_680_env_t;
 
-static void snarl_cli_main__lambda_682(snarl_cli_main__lambda_682_env_t* _env, slop_rdf_rdf_Triple t) { ({ (*_env->dg) = snarl_data_graph_add(_env->arena, (*_env->dg), t); (void)0; }); }
+static void snarl_cli_main__lambda_680(snarl_cli_main__lambda_680_env_t* _env, slop_rdf_rdf_Triple t) { ({ (*_env->dg) = snarl_data_graph_add(_env->arena, (*_env->dg), t); (void)0; }); }
 
 void snarl_cli_main_print_elapsed(slop_arena* arena, int64_t elapsed) {
-    (void)(({ slop_string _ps_671 = (int_to_string(arena, (elapsed / 1000))); printf("%.*s", (int)_ps_671.len, _ps_671.data); }));
+    (void)(({ slop_string _ps_669 = (int_to_string(arena, (elapsed / 1000))); printf("%.*s", (int)_ps_669.len, _ps_669.data); }));
     printf("%s", ".");
     {
         __auto_type ms = (elapsed % 1000);
@@ -29,7 +29,7 @@ void snarl_cli_main_print_elapsed(slop_arena* arena, int64_t elapsed) {
         if (ms < 10) {
             printf("%s", "0");
         }
-        (void)(({ slop_string _ps_672 = (int_to_string(arena, ms)); printf("%.*s", (int)_ps_672.len, _ps_672.data); }));
+        (void)(({ slop_string _ps_670 = (int_to_string(arena, ms)); printf("%.*s", (int)_ps_670.len, _ps_670.data); }));
     }
     printf("%s", "s");
 }
@@ -91,12 +91,12 @@ snarl_cli_main_CliArgs snarl_cli_main_parse_args(slop_arena* arena, int64_t argc
                     if ((i + 1) < argc) {
                         {
                             __auto_type val_str = snarl_cli_main_argv_to_string(argv, (i + 1));
-                            __auto_type _mv_673 = std_strlib_parse_int(val_str);
-                            if (_mv_673.is_ok) {
-                                __auto_type n = _mv_673.data.ok;
+                            __auto_type _mv_671 = std_strlib_parse_int(val_str);
+                            if (_mv_671.is_ok) {
+                                __auto_type n = _mv_671.data.ok;
                                 max_errors = n;
-                            } else if (!_mv_673.is_ok) {
-                                __auto_type _ = _mv_673.data.err;
+                            } else if (!_mv_671.is_ok) {
+                                __auto_type _ = _mv_671.data.err;
                                 printf("%s\n", "Error: --max-errors requires a number");
                             }
                         }
@@ -172,23 +172,23 @@ void snarl_cli_main_print_usage(void) {
 
 void snarl_cli_main_print_ttl_error(slop_arena* arena, slop_string path, slop_rdf_ttl_TtlFileError e) {
     printf("%s", "Error: failed to parse ");
-    (void)(({ slop_string _ps_674 = (path); printf("%.*s\n", (int)_ps_674.len, _ps_674.data); }));
-    __auto_type _mv_675 = e;
-    switch (_mv_675.tag) {
+    (void)(({ slop_string _ps_672 = (path); printf("%.*s\n", (int)_ps_672.len, _ps_672.data); }));
+    __auto_type _mv_673 = e;
+    switch (_mv_673.tag) {
         case slop_rdf_ttl_TtlFileError_parse_error:
         {
-            __auto_type pe = _mv_675.data.parse_error;
+            __auto_type pe = _mv_673.data.parse_error;
             printf("%s", "  at line ");
-            ({ slop_string _ps_676 = (int_to_string(arena, pe.position.line)); printf("%.*s", (int)_ps_676.len, _ps_676.data); });
+            ({ slop_string _ps_674 = (int_to_string(arena, pe.position.line)); printf("%.*s", (int)_ps_674.len, _ps_674.data); });
             printf("%s", ", column ");
-            ({ slop_string _ps_677 = (int_to_string(arena, pe.position.column)); printf("%.*s\n", (int)_ps_677.len, _ps_677.data); });
+            ({ slop_string _ps_675 = (int_to_string(arena, pe.position.column)); printf("%.*s\n", (int)_ps_675.len, _ps_675.data); });
             printf("%s", "  ");
-            ({ slop_string _ps_678 = (pe.message); printf("%.*s\n", (int)_ps_678.len, _ps_678.data); });
+            ({ slop_string _ps_676 = (pe.message); printf("%.*s\n", (int)_ps_676.len, _ps_676.data); });
             break;
         }
         case slop_rdf_ttl_TtlFileError_file_error:
         {
-            __auto_type _ = _mv_675.data.file_error;
+            __auto_type _ = _mv_673.data.file_error;
             printf("%s\n", "  (file not found or unreadable)");
             break;
         }
@@ -196,13 +196,13 @@ void snarl_cli_main_print_ttl_error(slop_arena* arena, slop_string path, slop_rd
 }
 
 slop_option_slop_rdf_index_IndexedGraph snarl_cli_main_load_graph(slop_arena* arena, slop_string path, uint8_t quiet) {
-    __auto_type _mv_679 = slop_rdf_ttl_parse_ttl_file(arena, path);
-    if (!_mv_679.is_ok) {
-        __auto_type e = _mv_679.data.err;
+    __auto_type _mv_677 = slop_rdf_ttl_parse_ttl_file(arena, path);
+    if (!_mv_677.is_ok) {
+        __auto_type e = _mv_677.data.err;
         snarl_cli_main_print_ttl_error(arena, path, e);
         return (slop_option_slop_rdf_index_IndexedGraph){.has_value = false};
-    } else if (_mv_679.is_ok) {
-        __auto_type g = _mv_679.data.ok;
+    } else if (_mv_677.is_ok) {
+        __auto_type g = _mv_677.data.ok;
         {
             __auto_type ig = rdf_indexed_graph_create(arena);
             {
@@ -214,9 +214,9 @@ slop_option_slop_rdf_index_IndexedGraph snarl_cli_main_load_graph(slop_arena* ar
             }
             if (!(quiet)) {
                 printf("%s", "Parsed ");
-                ({ slop_string _ps_680 = (int_to_string(arena, rdf_indexed_graph_size(ig))); printf("%.*s", (int)_ps_680.len, _ps_680.data); });
+                ({ slop_string _ps_678 = (int_to_string(arena, rdf_indexed_graph_size(ig))); printf("%.*s", (int)_ps_678.len, _ps_678.data); });
                 printf("%s", " triples from ");
-                ({ slop_string _ps_681 = (path); printf("%.*s\n", (int)_ps_681.len, _ps_681.data); });
+                ({ slop_string _ps_679 = (path); printf("%.*s\n", (int)_ps_679.len, _ps_679.data); });
             }
             return (slop_option_slop_rdf_index_IndexedGraph){.has_value = 1, .value = ig};
         }
@@ -228,18 +228,18 @@ slop_option_snarl_data_graph_SnarlDataGraph snarl_cli_main_load_data_graph(slop_
     SLOP_PRE(((string_len(path) > 0)), "(> (string-len path) 0)");
     {
         __auto_type dg = snarl_data_graph_create(arena);
-        __auto_type _mv_683 = slop_rdf_ttl_parse_ttl_file_for_each_triple(arena, path, ({ snarl_cli_main__lambda_682_env_t* snarl_cli_main__lambda_682_env = (snarl_cli_main__lambda_682_env_t*)slop_arena_alloc(arena, sizeof(snarl_cli_main__lambda_682_env_t)); *snarl_cli_main__lambda_682_env = (snarl_cli_main__lambda_682_env_t){ .dg = &(dg), .arena = arena }; (slop_closure_t){ (void*)snarl_cli_main__lambda_682, (void*)snarl_cli_main__lambda_682_env }; }));
-        if (!_mv_683.is_ok) {
-            __auto_type e = _mv_683.data.err;
+        __auto_type _mv_681 = slop_rdf_ttl_parse_ttl_file_for_each_triple(arena, path, ({ snarl_cli_main__lambda_680_env_t* snarl_cli_main__lambda_680_env = (snarl_cli_main__lambda_680_env_t*)slop_arena_alloc(arena, sizeof(snarl_cli_main__lambda_680_env_t)); *snarl_cli_main__lambda_680_env = (snarl_cli_main__lambda_680_env_t){ .dg = &(dg), .arena = arena }; (slop_closure_t){ (void*)snarl_cli_main__lambda_680, (void*)snarl_cli_main__lambda_680_env }; }));
+        if (!_mv_681.is_ok) {
+            __auto_type e = _mv_681.data.err;
             snarl_cli_main_print_ttl_error(arena, path, e);
             return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = false};
-        } else if (_mv_683.is_ok) {
-            __auto_type _ = _mv_683.data.ok;
+        } else if (_mv_681.is_ok) {
+            __auto_type _ = _mv_681.data.ok;
             if (!(quiet)) {
                 printf("%s", "Parsed ");
-                ({ slop_string _ps_684 = (int_to_string(arena, snarl_data_graph_size(dg))); printf("%.*s", (int)_ps_684.len, _ps_684.data); });
+                ({ slop_string _ps_682 = (int_to_string(arena, snarl_data_graph_size(dg))); printf("%.*s", (int)_ps_682.len, _ps_682.data); });
                 printf("%s", " triples from ");
-                ({ slop_string _ps_685 = (path); printf("%.*s\n", (int)_ps_685.len, _ps_685.data); });
+                ({ slop_string _ps_683 = (path); printf("%.*s\n", (int)_ps_683.len, _ps_683.data); });
             }
             return (slop_option_snarl_data_graph_SnarlDataGraph){.has_value = 1, .value = dg};
         }
@@ -257,12 +257,12 @@ uint8_t snarl_cli_main_write_turtle(slop_arena* arena, slop_string path, slop_li
                 g = rdf_graph_add(arena, g, t);
             }
         }
-        __auto_type _mv_686 = slop_rdf_serialize_ttl_serialize_ttl_file(arena, g, ((slop_rdf_serialize_ttl_SerializeConfig){.prefixes = slop_rdf_ttl_make_prefix_map(arena), .base_iri = (slop_option_string){.has_value = false}, .indent_width = 2}), path);
-        if (_mv_686.is_ok) {
-            __auto_type _ = _mv_686.data.ok;
+        __auto_type _mv_684 = slop_rdf_serialize_ttl_serialize_ttl_file(arena, g, ((slop_rdf_serialize_ttl_SerializeConfig){.prefixes = slop_rdf_ttl_make_prefix_map(arena), .base_iri = (slop_option_string){.has_value = false}, .indent_width = 2}), path);
+        if (_mv_684.is_ok) {
+            __auto_type _ = _mv_684.data.ok;
             return 1;
-        } else if (!_mv_686.is_ok) {
-            __auto_type _ = _mv_686.data.err;
+        } else if (!_mv_684.is_ok) {
+            __auto_type _ = _mv_684.data.err;
             return 0;
         }
         SLOP_UNREACHABLE();
@@ -292,13 +292,13 @@ void snarl_cli_main_write_inferred(slop_arena* arena, slop_string path, slop_lis
     if (snarl_cli_main_write_turtle(arena, path, snarl_cli_main_inferred_triples(arena, inferred))) {
         if (!(quiet)) {
             printf("%s", "Wrote ");
-            (void)(({ slop_string _ps_687 = (int_to_string(arena, ((int64_t)((inferred).len)))); printf("%.*s", (int)_ps_687.len, _ps_687.data); }));
+            (void)(({ slop_string _ps_685 = (int_to_string(arena, ((int64_t)((inferred).len)))); printf("%.*s", (int)_ps_685.len, _ps_685.data); }));
             printf("%s", " inferred triple(s) to ");
-            (void)(({ slop_string _ps_688 = (path); printf("%.*s\n", (int)_ps_688.len, _ps_688.data); }));
+            (void)(({ slop_string _ps_686 = (path); printf("%.*s\n", (int)_ps_686.len, _ps_686.data); }));
         }
     } else {
         printf("%s", "Error: could not write inferred triples to ");
-        (void)(({ slop_string _ps_689 = (path); printf("%.*s\n", (int)_ps_689.len, _ps_689.data); }));
+        (void)(({ slop_string _ps_687 = (path); printf("%.*s\n", (int)_ps_687.len, _ps_687.data); }));
     }
 }
 
@@ -309,11 +309,11 @@ void snarl_cli_main_write_report(slop_arena* arena, slop_string path, snarl_type
         if (snarl_cli_main_write_turtle(arena, path, triples)) {
             if (!(quiet)) {
                 printf("%s", "Report written to ");
-                (void)(({ slop_string _ps_690 = (path); printf("%.*s\n", (int)_ps_690.len, _ps_690.data); }));
+                (void)(({ slop_string _ps_688 = (path); printf("%.*s\n", (int)_ps_688.len, _ps_688.data); }));
             }
         } else {
             printf("%s", "Error: could not write the report to ");
-            (void)(({ slop_string _ps_691 = (path); printf("%.*s\n", (int)_ps_691.len, _ps_691.data); }));
+            (void)(({ slop_string _ps_689 = (path); printf("%.*s\n", (int)_ps_689.len, _ps_689.data); }));
         }
     }
 }
@@ -340,8 +340,8 @@ int main(int argc, char** _c_argv) {
                     return _wa_ret;
                 }
             } else {
-                __auto_type _mv_692 = args.data_file;
-                if (!_mv_692.has_value) {
+                __auto_type _mv_690 = args.data_file;
+                if (!_mv_690.has_value) {
                     snarl_cli_main_print_usage();
                     if (args.show_help) {
                         {
@@ -356,8 +356,8 @@ int main(int argc, char** _c_argv) {
                             return _wa_ret;
                         }
                     }
-                } else if (_mv_692.has_value) {
-                    __auto_type data_path = _mv_692.value;
+                } else if (_mv_690.has_value) {
+                    __auto_type data_path = _mv_690.value;
                     if (args.show_help) {
                         snarl_cli_main_print_usage();
                         {
@@ -369,57 +369,57 @@ int main(int argc, char** _c_argv) {
                         {
                             __auto_type quiet = args.quiet;
                             __auto_type parse_start = slop_now_ms();
-                            __auto_type _mv_693 = snarl_cli_main_load_data_graph(arena, data_path, quiet);
-                            if (!_mv_693.has_value) {
+                            __auto_type _mv_691 = snarl_cli_main_load_data_graph(arena, data_path, quiet);
+                            if (!_mv_691.has_value) {
                                 {
                                     int _wa_ret = 2;
                                     slop_arena_free(&_arena_4);
                                     return _wa_ret;
                                 }
-                            } else if (_mv_693.has_value) {
-                                __auto_type data_graph = _mv_693.value;
+                            } else if (_mv_691.has_value) {
+                                __auto_type data_graph = _mv_691.value;
                                 {
                                     __auto_type shapes_path = ({ __auto_type _mv = args.shapes_file; _mv.has_value ? ({ __auto_type sp = _mv.value; sp; }) : (data_path); });
                                     {
                                         __auto_type shapes_result = snarl_cli_main_load_graph(arena, shapes_path, quiet);
-                                        __auto_type _mv_694 = shapes_result;
-                                        if (!_mv_694.has_value) {
+                                        __auto_type _mv_692 = shapes_result;
+                                        if (!_mv_692.has_value) {
                                             {
                                                 int _wa_ret = 2;
                                                 slop_arena_free(&_arena_4);
                                                 return _wa_ret;
                                             }
-                                        } else if (_mv_694.has_value) {
-                                            __auto_type shapes_graph = _mv_694.value;
+                                        } else if (_mv_692.has_value) {
+                                            __auto_type shapes_graph = _mv_692.value;
                                             {
                                                 __auto_type parse_elapsed = (slop_now_ms() - parse_start);
                                                 __auto_type validate_start = slop_now_ms();
                                                 __auto_type config = ((snarl_types_ValidatorConfig){.verbose = !(quiet), .max_errors = args.max_errors, .include_warnings = !(args.no_warnings), .include_infos = !(args.no_infos), .run_rules = (args.rules || (((args.emit_inferred_file).has_value))), .shacl12 = args.shacl12});
                                                 __auto_type outcome = snarl_validate_data_graph_with_inference(arena, data_graph, shapes_graph, config);
-                                                __auto_type _mv_695 = args.emit_inferred_file;
-                                                if (_mv_695.has_value) {
-                                                    __auto_type path = _mv_695.value;
-                                                    __auto_type _mv_696 = outcome.result;
-                                                    switch (_mv_696.tag) {
+                                                __auto_type _mv_693 = args.emit_inferred_file;
+                                                if (_mv_693.has_value) {
+                                                    __auto_type path = _mv_693.value;
+                                                    __auto_type _mv_694 = outcome.result;
+                                                    switch (_mv_694.tag) {
                                                         case snarl_types_ValidatorResult_validate_success:
                                                         {
-                                                            __auto_type _ = _mv_696.data.validate_success;
+                                                            __auto_type _ = _mv_694.data.validate_success;
                                                             snarl_cli_main_write_inferred(arena, path, outcome.inferred, quiet);
                                                             break;
                                                         }
                                                         case snarl_types_ValidatorResult_validate_error:
                                                         {
-                                                            __auto_type _ = _mv_696.data.validate_error;
+                                                            __auto_type _ = _mv_694.data.validate_error;
                                                             break;
                                                         }
                                                     }
-                                                } else if (!_mv_695.has_value) {
+                                                } else if (!_mv_693.has_value) {
                                                 }
-                                                __auto_type _mv_697 = outcome.result;
-                                                switch (_mv_697.tag) {
+                                                __auto_type _mv_695 = outcome.result;
+                                                switch (_mv_695.tag) {
                                                     case snarl_types_ValidatorResult_validate_success:
                                                     {
-                                                        __auto_type report = _mv_697.data.validate_success;
+                                                        __auto_type report = _mv_695.data.validate_success;
                                                         {
                                                             __auto_type validate_elapsed = (slop_now_ms() - validate_start);
                                                             __auto_type violations = snarl_get_violations(arena, report);
@@ -429,7 +429,7 @@ int main(int argc, char** _c_argv) {
                                                                 if (report.conforms) {
                                                                     printf("%s\n", "conforms");
                                                                 } else {
-                                                                    ({ slop_string _ps_698 = (int_to_string(arena, total_count)); printf("%.*s", (int)_ps_698.len, _ps_698.data); });
+                                                                    ({ slop_string _ps_696 = (int_to_string(arena, total_count)); printf("%.*s", (int)_ps_696.len, _ps_696.data); });
                                                                     printf("%s\n", " result(s)");
                                                                 }
                                                             } else {
@@ -438,11 +438,11 @@ int main(int argc, char** _c_argv) {
                                                                 snarl_cli_main_print_elapsed(arena, validate_elapsed);
                                                                 printf("%s\n", "");
                                                             }
-                                                            __auto_type _mv_699 = args.emit_file;
-                                                            if (_mv_699.has_value) {
-                                                                __auto_type emit_path = _mv_699.value;
+                                                            __auto_type _mv_697 = args.emit_file;
+                                                            if (_mv_697.has_value) {
+                                                                __auto_type emit_path = _mv_697.value;
                                                                 snarl_cli_main_write_report(arena, emit_path, report, quiet);
-                                                            } else if (!_mv_699.has_value) {
+                                                            } else if (!_mv_697.has_value) {
                                                             }
                                                             if (report.conforms) {
                                                                 {
@@ -461,9 +461,9 @@ int main(int argc, char** _c_argv) {
                                                     }
                                                     case snarl_types_ValidatorResult_validate_error:
                                                     {
-                                                        __auto_type msg = _mv_697.data.validate_error;
+                                                        __auto_type msg = _mv_695.data.validate_error;
                                                         printf("%s", "Error: ");
-                                                        ({ slop_string _ps_700 = (msg); printf("%.*s\n", (int)_ps_700.len, _ps_700.data); });
+                                                        ({ slop_string _ps_698 = (msg); printf("%.*s\n", (int)_ps_698.len, _ps_698.data); });
                                                         {
                                                             int _wa_ret = 2;
                                                             slop_arena_free(&_arena_4);

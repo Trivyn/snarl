@@ -3,6 +3,64 @@
 Releases before 0.8.1 are described on the
 [GitHub releases page](https://github.com/Trivyn/snarl/releases).
 
+## 0.8.3
+
+### Fixed
+
+- **`sh:datatype` accepted ill-formed lexical forms** ([#21](https://github.com/Trivyn/snarl/issues/21)).
+  `"32:99:00"^^xsd:time` and `"nonsense"^^xsd:duration` conformed, because
+  only the numeric types, `xsd:boolean`, `xsd:dateTime` and `xsd:date` were
+  checked at all. The numeric check was loose too: it accepted any string
+  that starts with a number, so `"1e"^^xsd:double`, `"4 2"^^xsd:integer`,
+  `"0x10"^^xsd:double`, `"inf"^^xsd:double` and `"1e5"^^xsd:decimal` all
+  conformed.
+
+  A lexical form is now checked against its datatype's XSD grammar, whole:
+  - `xsd:time`, `xsd:duration`, `xsd:yearMonthDuration` and
+    `xsd:dayTimeDuration`;
+  - `xsd:gYear`, `xsd:gYearMonth`, `xsd:gMonth`, `xsd:gMonthDay`, `xsd:gDay`,
+    `xsd:hexBinary` and `xsd:base64Binary`;
+  - `xsd:integer` and its derived types by digits, so a value of any length
+    is checked against the type's range (`"18446744073709551616"^^xsd:unsignedLong`
+    is out of range, a 30-digit `xsd:integer` is fine);
+  - `xsd:decimal` without an exponent or special value; `xsd:float` and
+    `xsd:double` with `INF`, `+INF`, `-INF` and `NaN` spelled exactly so;
+  - `xsd:dateTime` and `xsd:date` as before, with two corrections: a year of
+    more than four digits may not start with a zero, and a year of more than
+    nine digits is no longer ill-formed.
+
+  Datatypes outside this list are still matched by IRI only.
+
+- **Integers past 64 bits ordered as equal.** `sh:minInclusive` and the other
+  ordering constraints read integers into 64 bits, so every larger value was
+  the same number: `sh:maxInclusive 99999999999999999999` accepted
+  100000000000000000000, and the upper half of `xsd:unsignedLong` was one
+  value. Integers now order by their digits, at any size.
+- **`sh:lessThanOrEquals` passed values that cannot be compared.** A string
+  against a number, or an ill-formed literal against anything, satisfied the
+  constraint. SHACL 4.5.4 makes that a result, as `sh:lessThan` already did.
+- **An `xsd:dateTimeStamp` without a timezone took part in ordering.** It is
+  ill-formed, and now orders with nothing, like any other ill-formed literal.
+
+### Changed
+
+- **Whitespace around a value makes it ill-formed.** `" 42"^^xsd:integer`
+  no longer satisfies `sh:datatype xsd:integer`, and no longer takes part in
+  `sh:minInclusive` and the other ordering constraints. RDF compares the
+  lexical form as written with the datatype's lexical space, and does not
+  apply XML Schema's whitespace collapsing first.
+- Data that relied on the loose checks above now gets
+  `sh:DatatypeConstraintComponent` results. An ill-formed numeric literal is
+  also incomparable, so a range constraint on it reports a violation.
+
+### Known limits
+
+- An `xsd:date` or `xsd:dateTime` whose year has more than nine digits is
+  well-formed but not ordered: a range constraint on it reports a violation.
+- `xsd:decimal` values, and an integer compared with a decimal or a float,
+  are still ordered as 64-bit floats, so values that differ past about 16
+  significant digits compare as equal.
+
 ## 0.8.2
 
 ### Fixed

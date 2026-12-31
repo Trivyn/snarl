@@ -74,6 +74,9 @@ uint8_t snarl_cli_tests_test_cli_test_streamed_data_graph_rdf12(slop_arena* aren
 uint8_t snarl_cli_tests_test_cli_test_rdf12_annotation_block(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_cardinality_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_datatype_violation(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_valid(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_invalid(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_datatype_lexical_ordering(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_class_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_nodekind_violation(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_target_node(slop_arena* arena);
