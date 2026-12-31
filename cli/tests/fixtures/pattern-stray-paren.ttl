@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# A ) that closes no group is an error in XPath, as in every dialect but
+# POSIX, which the engine followed in matching a literal ")".
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "^ab)$" ] .
+
+ex:t a ex:T ; ex:code "ab)" .

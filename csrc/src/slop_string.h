@@ -47,6 +47,7 @@ slop_string snarl_string_term_string_value(slop_rdf_rdf_Term t);
 slop_string snarl_string_term_lang(slop_rdf_rdf_Term t);
 uint8_t snarl_string_term_is_literal(slop_rdf_rdf_Term t);
 uint8_t snarl_string_pattern_flags_supported(slop_string flags);
+int64_t snarl_string_regex_engine_flags(slop_string flags);
 uint8_t snarl_string_regex_match_ffi(slop_string pattern, slop_string flags, slop_string input);
 slop_string snarl_string_regcomp_error_name(slop_arena* arena, int64_t code);
 slop_option_string snarl_string_pattern_compile_error(slop_arena* arena, slop_string pattern);

@@ -89,6 +89,8 @@ uint8_t snarl_cli_tests_test_cli_test_valid_library(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_multi_shape(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_pattern_unicode(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_pattern_noncapturing(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_pattern_xpath(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_pattern_unsupported(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_value_range_types(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_string_details(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_flags_unsupported(slop_arena* arena);

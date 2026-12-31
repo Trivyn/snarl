@@ -40,6 +40,8 @@ uint8_t snarl_cli_tests_test_cli_test_valid_library(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_multi_shape(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_pattern_unicode(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_pattern_noncapturing(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_pattern_xpath(slop_arena* arena);
+uint8_t snarl_cli_tests_test_cli_test_pattern_unsupported(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_value_range_types(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_string_details(slop_arena* arena);
 uint8_t snarl_cli_tests_test_cli_test_core_flags_unsupported(slop_arena* arena);
@@ -830,6 +832,14 @@ uint8_t snarl_cli_tests_test_cli_test_pattern_unicode(slop_arena* arena) {
 
 uint8_t snarl_cli_tests_test_cli_test_pattern_noncapturing(slop_arena* arena) {
     return snarl_cli_tests_test_cli_assert_violations(arena, SLOP_STR("fixtures/pattern-noncapturing.ttl"), 8);
+}
+
+uint8_t snarl_cli_tests_test_cli_test_pattern_xpath(slop_arena* arena) {
+    return snarl_cli_tests_test_cli_assert_violations(arena, SLOP_STR("fixtures/pattern-xpath.ttl"), 15);
+}
+
+uint8_t snarl_cli_tests_test_cli_test_pattern_unsupported(slop_arena* arena) {
+    return ((snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-backreference.ttl"), SLOP_STR("does not compile as a regular expression (REG_EBACKREF: back-references are not supported)"))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-category.ttl"), SLOP_STR("(REG_ECATEGORY: "))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-subtraction.ttl"), SLOP_STR("(REG_ESUBTRACT: character class subtraction is not supported)"))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-subtraction-after-char.ttl"), SLOP_STR("(REG_ESUBTRACT: "))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-inline-flag.ttl"), SLOP_STR("(REG_EGROUP: "))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-foreign-escape.ttl"), SLOP_STR("(REG_EESCAPE: "))) && (snarl_cli_tests_test_cli_assert_engine_error(arena, SLOP_STR("fixtures/pattern-stray-paren.ttl"), SLOP_STR("(REG_EPAREN)"))));
 }
 
 uint8_t snarl_cli_tests_test_cli_test_core_value_range_types(slop_arena* arena) {
@@ -2308,6 +2318,16 @@ int main(int argc, char** _c_argv) {
                 failed = (failed + 1);
             }
             if (snarl_cli_tests_test_cli_test_pattern_uncompilable(arena)) {
+                passed = (passed + 1);
+            } else {
+                failed = (failed + 1);
+            }
+            if (snarl_cli_tests_test_cli_test_pattern_xpath(arena)) {
+                passed = (passed + 1);
+            } else {
+                failed = (failed + 1);
+            }
+            if (snarl_cli_tests_test_cli_test_pattern_unsupported(arena)) {
                 passed = (passed + 1);
             } else {
                 failed = (failed + 1);

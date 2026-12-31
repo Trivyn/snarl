@@ -1,9 +1,11 @@
 # vendor/regex — the sh:pattern regex engine
 
 Hand-written and vendored C, **not generated** (unlike `csrc/`). It gives
-`sh:pattern` one POSIX extended regular expression engine on every platform,
-so none needs a system `<regex.h>`: Windows has none, under MinGW or
-clang-cl, and the glibc and macOS engines matched differently.
+`sh:pattern` one regular expression engine on every platform, so none needs
+a system `<regex.h>`: Windows has none, under MinGW or clang-cl, and the
+glibc and macOS engines matched differently. The engine is a POSIX extended
+one, changed to read XPath's syntax where the two differ (see "XPath
+syntax" below), since XPath's is what SHACL specifies for `sh:pattern`.
 
 `src/constraints/string.slop` calls it through `ffi "snarl_regex.h"`. The
 Makefile compiles it into the CLI, the tests and `libsnarl.a`;
@@ -15,7 +17,7 @@ This is a stopgap until SLOP's std grows a regex module.
 
 | File | Origin |
 |------|--------|
-| `snarl_regex.h`, `snarl_regex.c` | snarl: `snarl_regex_match` and `snarl_regex_match_flags` (case-insensitive matching for `sh:flags "i"`), the entry points; a pattern that does not compile returns its negated `REG_*` code |
+| `snarl_regex.h`, `snarl_regex.c` | snarl: `snarl_regex_match` and `snarl_regex_match_flags` (`SNARL_REGEX_ICASE` for `sh:flags "i"`, `SNARL_REGEX_DOTALL` for `"s"`), the entry points; a pattern that does not compile returns its negated `REG_*` code |
 | `regcomp.c`, `regexec.c`, `tre-mem.c`, `tre.h` | musl v1.2.5 `src/regex/` (TRE) |
 | `tre_regex.h` | musl v1.2.5 `include/regex.h`, adapted |
 | `COPYRIGHT` | musl v1.2.5 `COPYRIGHT` |
@@ -55,6 +57,52 @@ Each is marked with a `snarl:` comment.
   ordinary group. Matching uses `REG_NOSUB` and ERE has no backreferences,
   so the group's capture number is never seen. Before, `(?` was
   `REG_BADRPT`, so no pattern that compiled changes meaning.
+- **XPath syntax** (snarl #14), all in `regcomp.c`'s parser and only in
+  extended (ERE) mode, which is the only one snarl uses. The matcher is
+  untouched.
+  - *Escapes inside a bracket expression* (`parse_bracket_terms`). POSIX has
+    none, so `[\d]` was a backslash or a `d`. A single-character escape
+    (`\]`, `\-`, `\\`, `\n`) is that character, also as an end of a range
+    (`bracket_char`); `\d \D \w \W \s \S \i \I \c \C` add their set
+    (`add_class_escape`). `\D` and `\W` are a literal with a negated class,
+    which only a matching list can hold: `[^\D]` is `REG_ENEGCLASS`.
+    `parse_bracket` therefore gives the shared negated classes only to the
+    literals of a non-matching list. Two consequences are handled there:
+    a non-matching list can now exclude every character (`[^\s\S]`), which
+    left no node and crashed, and becomes a literal that matches nothing;
+    and a class escape repeated in one bracket expression is added once
+    (`struct neg`'s `escapes`), since each adds up to 18 ranges and the
+    automaton grows with the square of them.
+  - *`\i` and `\c`*, XML's NameStartChar and NameChar (XML 1.0, fifth
+    edition), as range tables; `\s` is exactly space, tab, newline and
+    return, from a table too, not the C library's `isspace`. `\d` and `\w`
+    still are the C library's classes. The `tre_macros` table expands each
+    of the ten to a bracket expression holding itself, so the sets are
+    defined once.
+  - *Escapes outside brackets* (`parse_atom`, `xpath_single_escape`). XPath's
+    single-character escapes, and as an extension a backslash before any
+    other ASCII character that is neither a letter nor a digit (except `<`
+    and `>`), which no dialect reads differently. Everything else is an
+    error: an unknown escape used to match the bare character (`\i` matched
+    "i"), and musl's extensions `\b \B \< \> \xHH` are not XPath. `\1`
+    to `\9` is `REG_EBACKREF` and `\p`, `\P` is `REG_ECATEGORY`.
+  - *Reluctant quantifiers* (`tre_parse`). The `?` of `a+?` or `a{2,3}?` is
+    dropped: only match or no match is reported, which reluctance cannot
+    change. It used to be a second quantifier, `(a+)?`. Any other
+    quantifier directly on a quantifier is `REG_BADRPT` (musl accepted
+    `a++` as `(a+)+`; elsewhere it is possessive).
+  - *The dot* (`parse_atom`) matches neither `\n` nor `\r` unless the new
+    compile flag `REG_DOTALL` is given (`tre_regex.h`).
+  - *Refused by name.* `(?` other than `(?:` is `REG_EGROUP`; `-[` inside a
+    bracket expression, XPath's class subtraction, is `REG_ESUBTRACT`,
+    after a range or an escape and after a single character alike (where
+    POSIX reads a range ending at `[`); a
+    `)` that closes no group is `REG_EPAREN` (POSIX leaves it undefined and
+    musl matched a literal). The five new codes, 14 to 18, are in
+    `tre_regex.h`.
+
+  Still POSIX, deliberately: `[[:alpha:]]` and the other named classes, and
+  `]` as a literal when first in a bracket expression.
 - `regerror.c` is not vendored: snarl names the `REG_*` code itself
   (`regcomp-error-name` in `string.slop`) when it rejects a pattern.
 

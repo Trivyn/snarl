@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# A back-reference is XPath syntax snarl does not implement. It is an engine
+# error; the engine used to read \1 as the digit 1.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "^(a)\\1$" ] .
+
+ex:t a ex:T ; ex:code "aa" .

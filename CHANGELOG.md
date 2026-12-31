@@ -3,6 +3,64 @@
 Releases before 0.8.1 are described on the
 [GitHub releases page](https://github.com/Trivyn/snarl/releases).
 
+## 0.8.4
+
+### Fixed
+
+- **`sh:pattern` read XPath syntax as POSIX and matched the wrong thing**
+  ([#14](https://github.com/Trivyn/snarl/issues/14)). SHACL specifies XPath
+  regular expressions; the vendored engine is a POSIX one, and where the two
+  differ it gave an answer without complaint. Now read as XPath:
+  - **Escapes inside a class.** `[\d]`, `[\w-]` and `[\s]` were a backslash
+    or the letter, so `"2024"` failed `^[\d]+$`. `\d \D \w \W \s \S \i \I
+    \c \C` and the single-character escapes (`\]`, `\-`, `\\`, `\n`, …)
+    now work there.
+  - **`\i` and `\c`**, the first and the later characters of an XML name,
+    matched the letters `i` and `c`.
+  - **Reluctant quantifiers.** `a+?` was read as `(a+)?`, so `^a+?$` matched
+    the empty string. The `?` changes nothing about whether a value matches
+    and is now ignored.
+  - **Back-references.** `^(a)\1$` matched `"a1"`. They are not implemented,
+    and now say so (see below).
+
+### Changed
+
+- **The dot matches neither a newline nor a carriage return** unless
+  `sh:flags` has `s`, as in XPath. It used to match both always, so `s` had
+  no effect.
+- **`\s` is space, tab, newline and carriage return**, as in XPath. It used
+  to include form feed and vertical tab.
+- **A pattern in another dialect's syntax is an error (exit 2)**, where it
+  used to be accepted and often matched as something else:
+  - a backslash escape XPath does not have: `\b`, `\B`, `\<`, `\>`,
+    `\xHH`, `\f`, `\a` and `\e` (which the engine had as extensions), and
+    `\A`, `\z`, `\v`, `\0` and every other escaped letter or digit (which
+    matched the bare character). A backslash before punctuation, such as
+    `\/` or `\@`, is still that character;
+  - a quantifier directly on a quantifier other than the reluctant `?`:
+    `a++`, `a**`, `a{2}{3}`. Write `(a+)+` if that is meant;
+  - a `)` that closes no group.
+- **Unsupported XPath syntax is named in the error.** `\p{...}`, class
+  subtraction (`[a-z-[aeiou]]`) and `(?i)`-style groups each have their own
+  message in place of an unrelated `REG_BADBR`, `REG_ERANGE` or
+  `REG_BADRPT`, and a back-reference, which was no error at all, has one
+  too.
+
+### Known limits
+
+- Not implemented: `\p{...}` and `\P{...}`, back-references, character
+  class subtraction, `\D` or `\W` inside a negated class (`[^\D]`; write
+  `\d`), the flags `m`, `x` and `q`, and repeat counts above 255. Each is
+  an error, never a wrong answer.
+- `\d` and `\w` are the C library's digits and letters-or-digits, plus `_`
+  for `\w`: ASCII in the default locale. XPath defines both over all of
+  Unicode, and its `\w` leaves out `_` and takes in symbols such as `+`.
+  Matching with `sh:flags "i"` folds case through the C library likewise.
+- Inside a class, a hyphen after a class escape or after a range
+  (`[\w-.]`, `[a-c-e]`) is an error (`REG_ERANGE`). Put the hyphen first or
+  last, or escape it.
+- POSIX's `[[:alpha:]]` classes are still accepted, though XPath has none.
+
 ## 0.8.3
 
 ### Fixed

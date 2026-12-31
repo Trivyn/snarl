@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# Character class subtraction is XPath syntax snarl does not implement: an
+# engine error that says so.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "^[a-z-[aeiou]]+$" ] .
+
+ex:t a ex:T ; ex:code "xyz" .

@@ -442,6 +442,23 @@
     (@spec ((Arena) -> Bool))
     (assert-violations arena "fixtures/pattern-noncapturing.ttl" 8))
 
+  (fn test-pattern-xpath ((arena Arena))
+    (@intent "XPath regex syntax that differs from POSIX: escapes inside a class, the XML name escapes, reluctant quantifiers, the dot and a newline with and without sh:flags s, a negated class that excludes every character, escaped punctuation (snarl #14). One result per property on ex:bad, none on ex:ok.")
+    (@spec ((Arena) -> Bool))
+    (assert-violations arena "fixtures/pattern-xpath.ttl" 15))
+
+  (fn test-pattern-unsupported ((arena Arena))
+    (@intent "XPath syntax the regex engine lacks (back-reference, character category, class subtraction) and syntax of other dialects (inline flags, a word boundary, a stray parenthesis) are each an engine error that names what was refused; none is matched as something else (snarl #14)")
+    (@spec ((Arena) -> Bool))
+    (and
+      (assert-engine-error arena "fixtures/pattern-backreference.ttl" "does not compile as a regular expression (REG_EBACKREF: back-references are not supported)")
+      (assert-engine-error arena "fixtures/pattern-category.ttl" "(REG_ECATEGORY: ")
+      (assert-engine-error arena "fixtures/pattern-subtraction.ttl" "(REG_ESUBTRACT: character class subtraction is not supported)")
+      (assert-engine-error arena "fixtures/pattern-subtraction-after-char.ttl" "(REG_ESUBTRACT: ")
+      (assert-engine-error arena "fixtures/pattern-inline-flag.ttl" "(REG_EGROUP: ")
+      (assert-engine-error arena "fixtures/pattern-foreign-escape.ttl" "(REG_EESCAPE: ")
+      (assert-engine-error arena "fixtures/pattern-stray-paren.ttl" "(REG_EPAREN)")))
+
   (fn test-core-value-range-types ((arena Arena))
     (@intent "Value ranges order derived integer types, dates, dateTimes and strings as SPARQL does")
     (@spec ((Arena) -> Bool))
@@ -1429,6 +1446,8 @@
         (if (test-pattern-unicode arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-pattern-noncapturing arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-pattern-uncompilable arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
+        (if (test-pattern-xpath arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
+        (if (test-pattern-unsupported arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-core-value-range-types arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-core-string-details arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
         (if (test-core-flags-unsupported arena) (set! passed (+ passed 1)) (set! failed (+ failed 1)))
