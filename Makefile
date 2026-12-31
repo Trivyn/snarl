@@ -35,7 +35,7 @@ SHARED_SRCS := $(filter-out $(CSRC)/slop_main.c $(CSRC)/slop_test_cli.c, $(ALL_S
 SHARED_OBJS := $(patsubst $(CSRC)/%.c,$(OBJ)/%.o,$(filter $(CSRC)/%,$(SHARED_SRCS))) \
                $(patsubst $(REGEX)/%.c,$(OBJ)/regex_%.o,$(REGEX_SRCS))
 
-.PHONY: all cli lib test w3c-test w3c-results-test w3c12-test bench clean release dist csrc slop-build \
+.PHONY: all cli lib test emit-test w3c-test w3c-results-test w3c12-test bench clean release dist csrc slop-build \
        crate-vendor crate-build crate-test crate-publish
 
 PLATFORM ?= unknown
@@ -70,6 +70,12 @@ test: $(BIN)
 	$(CC) $(CFLAGS) $(INCLUDES) $(SHARED_SRCS) $(CSRC)/slop_test_cli.c $(LDFLAGS) -o $(BIN)/snarl-test$(EXE)
 	@echo "Running tests..."
 	cd cli/tests && ../../$(BIN)/snarl-test$(EXE)
+
+# Writing a report with -o takes memory in proportion to its size. Small on
+# purpose: a regression fails without exhausting the machine. Needs python3.
+emit-test: cli
+	@echo "Checking the memory used to write a report..."
+	python3 cli/tests/emit-memory-test.py $(BIN)/snarl$(EXE)
 
 w3c-test: cli
 	@echo "Running W3C SHACL conformance tests..."

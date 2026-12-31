@@ -47,6 +47,7 @@ make all        # Build CLI executable (default)
 make lib        # Build build/libsnarl.a static library
 make cli        # Build build/snarl executable
 make test       # Build + run CLI integration tests
+make emit-test  # Memory used by -o stays linear in the report (python3, Unix)
 make w3c-test   # W3C SHACL Core suite, sh:conforms only (bash cli/tests/w3c/download.sh first)
 make w3c-results-test # W3C SHACL Core suite, every validation result compared (needs uv)
 make w3c12-test # W3C SHACL 1.2 suite in --shacl12 mode (bash cli/tests/w3c12/download.sh first; needs uv)

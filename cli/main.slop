@@ -18,7 +18,7 @@
 (module main
   (@doc "CLI interface for snarl SHACL Core validator")
 
-  (import rdf (Term Triple Graph GraphSize make-graph graph-add graph-size make-iri))
+  (import rdf (Term Triple Graph GraphSize make-graph graph-add-unchecked graph-size make-iri))
   (import index (IndexedGraph indexed-graph-create indexed-graph-add indexed-graph-size indexed-graph-match))
   (import data-graph (SnarlDataGraph snarl-data-graph-create snarl-data-graph-add snarl-data-graph-size))
   (import ttl (parse-ttl-file parse-ttl-file-for-each-triple TtlFileError make-prefix-map))
@@ -28,7 +28,7 @@
                  get-violations get-warnings get-result-count
                  report-to-string report-to-graph))
   (import report (print-report))
-  (import serialize-ttl (SerializeConfig serialize-ttl-file))
+  (import serialize-ttl (SerializeConfig serialize-ttl-stream))
   (import strlib (parse-int))
 
   (ffi "string.h"
@@ -274,13 +274,18 @@
           (some dg)))))
 
   (fn write-turtle ((arena Arena) (path String) (triples (List Triple)))
-    (@intent "Write triples to a Turtle file; false if the file cannot be written")
+    (@intent "Write triples to a Turtle file; false if the file cannot be written. The triples must be distinct: both callers pass a list that already is (a graph's triples, the newly inferred triples).")
     (@spec ((Arena String (List Triple)) -> Bool))
     (@alloc arena)
+    ;; Time and memory linear in the output. serialize-ttl-file builds the
+    ;; whole document by appending to one string, which copies it on every
+    ;; append (slop-rdf #16): a report of 2000 results took 33 GB. The
+    ;; streaming writer lays the document out the same way. graph-add scanned
+    ;; the graph for a duplicate on every triple, quadratic in time.
     (let ((mut g (make-graph arena)))
       (for-each (t triples)
-        (set! g (graph-add arena g t)))
-      (match (serialize-ttl-file arena g (record-new SerializeConfig (prefixes (make-prefix-map arena)) (base-iri (none)) (indent-width 2)) path)
+        (set! g (graph-add-unchecked arena g t)))
+      (match (serialize-ttl-stream arena g (record-new SerializeConfig (prefixes (make-prefix-map arena)) (base-iri (none)) (indent-width 2)) path)
         ((ok _) true)
         ((error _) false))))
 

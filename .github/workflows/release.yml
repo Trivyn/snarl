@@ -54,6 +54,11 @@ jobs:
       - name: Run tests
         run: make test CC=${{ matrix.cc }}
 
+      # Python's resource module, which reports the peak memory, is Unix-only.
+      - name: Check report-writing memory
+        if: runner.os != 'Windows'
+        run: make emit-test CC=${{ matrix.cc }}
+
       # The W3C case directories are gitignored, so a fresh checkout has none.
       # Without this download the suite iterated zero files and reported OK,
       # making it a gate that could not fail. run-w3c-tests.sh now also errors

@@ -254,10 +254,10 @@ uint8_t snarl_cli_main_write_turtle(slop_arena* arena, slop_string path, slop_li
             __auto_type _coll = triples;
             for (size_t _i = 0; _i < _coll.len; _i++) {
                 __auto_type t = _coll.data[_i];
-                g = rdf_graph_add(arena, g, t);
+                g = rdf_graph_add_unchecked(arena, g, t);
             }
         }
-        __auto_type _mv_684 = slop_rdf_serialize_ttl_serialize_ttl_file(arena, g, ((slop_rdf_serialize_ttl_SerializeConfig){.prefixes = slop_rdf_ttl_make_prefix_map(arena), .base_iri = (slop_option_string){.has_value = false}, .indent_width = 2}), path);
+        __auto_type _mv_684 = slop_rdf_serialize_ttl_serialize_ttl_stream(arena, g, ((slop_rdf_serialize_ttl_SerializeConfig){.prefixes = slop_rdf_ttl_make_prefix_map(arena), .base_iri = (slop_option_string){.has_value = false}, .indent_width = 2}), path);
         if (_mv_684.is_ok) {
             __auto_type _ = _mv_684.data.ok;
             return 1;

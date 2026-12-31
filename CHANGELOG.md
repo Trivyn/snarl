@@ -36,6 +36,15 @@ Releases before 0.8.1 are described on the
   the same number: `sh:maxInclusive 99999999999999999999` accepted
   100000000000000000000, and the upper half of `xsd:unsignedLong` was one
   value. Integers now order by their digits, at any size.
+- **`snarl -o` and `--emit-inferred` used memory quadratic in the output.**
+  A run that wrote a report of 500 results took 3 GB and one of 2000 took
+  33 GB. The CLI now writes through slop-rdf's streaming serializer, and the
+  run with 2000 results takes 95 MB, 40 MB of it for validation. The output
+  is the same apart from one blank line at the end, now gone. The cause is
+  in slop-rdf's `serialize-ttl-file`
+  ([slop-rdf#16](https://github.com/slop-lang/slop-rdf/issues/16)); the
+  library API (`report-to-graph`, `report-to-string`) was not affected.
+  `make emit-test` guards it.
 - **`sh:lessThanOrEquals` passed values that cannot be compared.** A string
   against a number, or an ill-formed literal against anything, satisfied the
   constraint. SHACL 4.5.4 makes that a result, as `sh:lessThan` already did.
