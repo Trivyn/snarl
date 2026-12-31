@@ -1,0 +1,77 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# XPath regular expression syntax that differs from POSIX extended syntax
+# (snarl #14). Each property has one pattern; ex:ok matches every one and
+# ex:bad none, so ex:bad gives one result per property: 15. The last
+# pattern is not XPath but an extension snarl keeps.
+#
+# In a Turtle string a backslash is written twice.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    # \d inside a class
+    sh:property [ sh:path ex:p1 ; sh:pattern "^[\\d]+$" ] ;
+    # \w inside a class, then a literal hyphen
+    sh:property [ sh:path ex:p2 ; sh:pattern "^[\\w-]+$" ] ;
+    # \s inside a class
+    sh:property [ sh:path ex:p3 ; sh:pattern "^[\\s]+$" ] ;
+    # escaped ], - and \ inside a class
+    sh:property [ sh:path ex:p4 ; sh:pattern "^[\\]\\-\\\\]+$" ] ;
+    # an escaped hyphen is not a range
+    sh:property [ sh:path ex:p5 ; sh:pattern "^[a\\-z]+$" ] ;
+    # escapes inside a negated class
+    sh:property [ sh:path ex:p6 ; sh:pattern "^[^\\s\\d]+$" ] ;
+    # \D inside a class
+    sh:property [ sh:path ex:p7 ; sh:pattern "^[\\D]+$" ] ;
+    # \i and \c: an XML name
+    sh:property [ sh:path ex:p8 ; sh:pattern "^\\i\\c*$" ] ;
+    # \s is space, tab, newline and return only: a form feed is \S. The value
+    # of ex:ok holds a raw form feed (U+000C) between a and b.
+    sh:property [ sh:path ex:p9 ; sh:pattern "^\\S+$" ] ;
+    # a reluctant quantifier still needs one a
+    sh:property [ sh:path ex:p10 ; sh:pattern "^a+?$" ] ;
+    # a reluctant counted quantifier
+    sh:property [ sh:path ex:p11 ; sh:pattern "^a{2,3}?$" ] ;
+    # the dot does not match a newline
+    sh:property [ sh:path ex:p12 ; sh:pattern "^a.b$" ] ;
+    # unless sh:flags has s
+    sh:property [ sh:path ex:p13 ; sh:pattern "^a.b$" ; sh:flags "s" ] ;
+    # a negated class that leaves no character matches nothing (it crashed)
+    sh:property [ sh:path ex:p15 ; sh:pattern "^([^\\s\\S]|a)$" ] ;
+    # an extension, not XPath: escaped punctuation is the character itself
+    sh:property [ sh:path ex:p14 ; sh:pattern "^a\\/b\\@c$" ] .
+
+ex:ok a ex:T ;
+    ex:p1 "2024" ;
+    ex:p2 "a-bc" ;
+    ex:p3 " \t" ;
+    ex:p4 "]-\\" ;
+    ex:p5 "a-z" ;
+    ex:p6 "ab" ;
+    ex:p7 "abc" ;
+    ex:p8 "xs:name" ;
+    ex:p9 "ab" ;
+    ex:p10 "aaa" ;
+    ex:p11 "aa" ;
+    ex:p12 "axb" ;
+    ex:p13 "a\nb" ;
+    ex:p14 "a/b@c" ;
+    ex:p15 "a" .
+
+ex:bad a ex:T ;
+    ex:p1 "20a4" ;
+    ex:p2 "a b" ;
+    ex:p3 "x" ;
+    ex:p4 "a" ;
+    ex:p5 "b" ;
+    ex:p6 "a1" ;
+    ex:p7 "a1" ;
+    ex:p8 "1abc" ;
+    ex:p9 "a b" ;
+    ex:p10 "" ;
+    ex:p11 "" ;
+    ex:p12 "a\nb" ;
+    ex:p13 "a\n\nb" ;
+    ex:p14 "abc" ;
+    ex:p15 "b" .

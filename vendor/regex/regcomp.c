@@ -414,14 +414,17 @@ typedef struct {
 } tre_parse_ctx_t;
 
 /* Some macros for expanding \w, \s, etc. */
+/* snarl: XPath's escapes only. \f, \a and \e are not XPath, and a
+   multi-character escape expands to itself inside a bracket expression,
+   where parse_bracket_terms defines all ten of them once. */
 static const struct {
 	char c;
 	const char *expansion;
 } tre_macros[] = {
 	{'t', "\t"}, {'n', "\n"}, {'r', "\r"},
-	{'f', "\f"}, {'a', "\a"}, {'e', "\033"},
-	{'w', "[[:alnum:]_]"}, {'W', "[^[:alnum:]_]"}, {'s', "[[:space:]]"},
-	{'S', "[^[:space:]]"}, {'d', "[[:digit:]]"}, {'D', "[^[:digit:]]"},
+	{'w', "[\\w]"}, {'W', "[^\\w]"}, {'s', "[\\s]"}, {'S', "[^\\s]"},
+	{'d', "[\\d]"}, {'D', "[^\\d]"}, {'i', "[\\i]"}, {'I', "[^\\i]"},
+	{'c', "[\\c]"}, {'C', "[^\\c]"},
 	{ 0, 0 }
 };
 
@@ -499,6 +502,108 @@ static int add_icase_literals(struct literals *ls, int min, int max)
 }
 
 
+/* snarl: the character a backslash and c stand for, or -1 if \c is not an
+   escape for a single character.
+
+   XPath has \n, \r, \t, and a backslash before one of \ | . ? * + ( ) { } -
+   [ ] ^ $ for that character itself. As an extension, a backslash before
+   any other ASCII character that is not a letter or a digit is that
+   character too (\/ \@ \" \_ ...): XPath has no such escape, but no regex
+   dialect reads one differently, and patterns written for other engines
+   use them freely. \< and \> are left out, being word boundaries in GNU
+   regexes and in this engine's POSIX modes. An escaped letter or digit is
+   never a literal here: in one dialect or another nearly every one means
+   something (\b \A \z \h \x41 \0 \1), and this engine used to read them as
+   the bare letter. */
+static int xpath_single_escape(int c)
+{
+	switch (c) {
+	case 'n': return '\n';
+	case 'r': return '\r';
+	case 't': return '\t';
+	case '<': case '>':
+		return -1;
+	}
+	if (c <= 0 || c >= 0x80 || isalnum(c))
+		return -1;
+	return c;
+}
+
+/* snarl: one character of a bracket expression: an XPath single-character
+   escape, or the character at s. Returns the bytes it takes, 0 at the
+   terminating NUL, and -1 for a backslash that starts no such escape. */
+static int bracket_char(const char *s, tre_char_t *wc)
+{
+	if (*s == '\\') {
+		int c = xpath_single_escape(s[1]);
+		if (c < 0)
+			return -1;
+		*wc = c;
+		return 2;
+	}
+	return tre_mbtowc(wc, s);
+}
+
+/* snarl: the sets behind XPath's \s, \i and \c, as sorted ranges that do
+   not touch. \s is space, tab, newline and return. \i and \c are the
+   NameStartChar and NameChar of XML 1.0 (fifth edition). */
+struct range { int min, max; };
+
+static const struct range xpath_space[] = {
+	{'\t', '\n'}, {'\r', '\r'}, {' ', ' '},
+};
+static const struct range xml_name_start[] = {
+	{':', ':'}, {'A', 'Z'}, {'_', '_'}, {'a', 'z'},
+	{0xC0, 0xD6}, {0xD8, 0xF6}, {0xF8, 0x2FF}, {0x370, 0x37D},
+	{0x37F, 0x1FFF}, {0x200C, 0x200D}, {0x2070, 0x218F},
+	{0x2C00, 0x2FEF}, {0x3001, 0xD7FF}, {0xF900, 0xFDCF},
+	{0xFDF0, 0xFFFD}, {0x10000, 0xEFFFF},
+};
+static const struct range xml_name[] = {
+	{'-', '.'}, {'0', ':'}, {'A', 'Z'}, {'_', '_'}, {'a', 'z'},
+	{0xB7, 0xB7}, {0xC0, 0xD6}, {0xD8, 0xF6}, {0xF8, 0x37D},
+	{0x37F, 0x1FFF}, {0x200C, 0x200D}, {0x203F, 0x2040},
+	{0x2070, 0x218F}, {0x2C00, 0x2FEF}, {0x3001, 0xD7FF},
+	{0xF900, 0xFDCF}, {0xFDF0, 0xFFFD}, {0x10000, 0xEFFFF},
+};
+
+/* snarl: adds one range to a bracket expression's literals: the code points
+   min to max that are in `class' if it is given and in none of
+   `neg_classes' if those are. */
+static reg_errcode_t add_range(struct literals *ls, int min, int max,
+			       tre_ctype_t class, tre_ctype_t *neg_classes)
+{
+	tre_literal_t *lit = tre_new_lit(ls);
+	if (!lit)
+		return REG_ESPACE;
+	lit->code_min = min;
+	lit->code_max = max;
+	lit->class = class;
+	lit->neg_classes = neg_classes;
+	lit->position = -1;
+	return REG_OK;
+}
+
+/* snarl: adds the n ranges of `set' to a bracket expression's literals, or
+   with `complement' every code point outside them. */
+static reg_errcode_t add_range_set(struct literals *ls, const struct range *set,
+				   int n, int complement)
+{
+	reg_errcode_t err = REG_OK;
+	int i, next = 0;
+
+	for (i = 0; i < n && err == REG_OK; i++) {
+		if (!complement)
+			err = add_range(ls, set[i].min, set[i].max, 0, 0);
+		else if (set[i].min > next)
+			err = add_range(ls, next, set[i].min - 1, 0, 0);
+		next = set[i].max + 1;
+	}
+	if (complement && err == REG_OK && next <= TRE_CHAR_MAX)
+		err = add_range(ls, next, TRE_CHAR_MAX, 0, 0);
+	return err;
+}
+
 /* Maximum number of character classes in a negated bracket expression. */
 #define MAX_NEG_CLASSES 64
 
@@ -506,7 +611,79 @@ struct neg {
 	int negate;
 	int len;
 	tre_ctype_t a[MAX_NEG_CLASSES];
+	/* snarl: the class escapes (\d, \S, ...) this bracket expression has
+	   already, one bit each, so that a repeated one adds nothing */
+	unsigned escapes;
 };
+
+/* snarl: adds XPath's multi-character escape \c to a bracket expression:
+   \d \w \s \i \c and their complements \D \W \S \I \C.
+
+   \s, \i, \c and their complements are ranges. \d and \w are the C
+   library's digit and alnum classes (and _ for \w), as before. Their
+   complements are every code point outside the class, which a literal
+   says with a negated class. That is a term only of a matching list: a
+   non-matching list keeps one list of negated classes for all its ranges,
+   and has no place for "outside the class of \D", so [^\D] is refused. */
+static reg_errcode_t add_class_escape(tre_parse_ctx_t *ctx, int c,
+				      struct literals *ls, struct neg *neg)
+{
+	static const char escapes[] = "dDwWsSiIcC";
+	const char *known = c ? strchr(escapes, c) : 0;
+	tre_ctype_t class, *outside;
+	reg_errcode_t err;
+
+	/* A repeated escape changes nothing about the set, but its ranges
+	   would be added again, up to 18 literals each, and the automaton
+	   grows with the square of them: a class of 150 \c took 400 MB. */
+	if (known) {
+		unsigned bit = 1u << (known - escapes);
+		if (neg->escapes & bit)
+			return REG_OK;
+		neg->escapes |= bit;
+	}
+
+	switch (c) {
+	case 's': return add_range_set(ls, xpath_space, elementsof(xpath_space), 0);
+	case 'S': return add_range_set(ls, xpath_space, elementsof(xpath_space), 1);
+	case 'i': return add_range_set(ls, xml_name_start, elementsof(xml_name_start), 0);
+	case 'I': return add_range_set(ls, xml_name_start, elementsof(xml_name_start), 1);
+	case 'c': return add_range_set(ls, xml_name, elementsof(xml_name), 0);
+	case 'C': return add_range_set(ls, xml_name, elementsof(xml_name), 1);
+	case 'd': case 'D': case 'w': case 'W':
+		break;
+	case 'p': case 'P':
+		return REG_ECATEGORY;
+	default:
+		return REG_EESCAPE;
+	}
+
+	class = tre_ctype(c == 'd' || c == 'D' ? "digit" : "alnum");
+	if (!class)
+		return REG_ECTYPE;
+	if (c == 'd' || c == 'w') {
+		if (c == 'w' && (err = add_range(ls, '_', '_', 0, 0)) != REG_OK)
+			return err;
+		if (!neg->negate)
+			return add_range(ls, 0, TRE_CHAR_MAX, class, 0);
+		if (neg->len >= MAX_NEG_CLASSES)
+			return REG_ESPACE;
+		neg->a[neg->len++] = class;
+		return REG_OK;
+	}
+	if (neg->negate)
+		return REG_ENEGCLASS;
+	outside = tre_mem_alloc(ctx->mem, 2 * sizeof *outside);
+	if (!outside)
+		return REG_ESPACE;
+	outside[0] = class;
+	outside[1] = (tre_ctype_t)0;
+	if (c == 'D')
+		return add_range(ls, 0, TRE_CHAR_MAX, 0, outside);
+	if ((err = add_range(ls, 0, '_' - 1, 0, outside)) != REG_OK)
+		return err;
+	return add_range(ls, '_' + 1, TRE_CHAR_MAX, 0, outside);
+}
 
 // TODO: parse bracket into a set of non-overlapping [lo,hi] ranges
 
@@ -545,6 +722,19 @@ static reg_errcode_t parse_bracket_terms(tre_parse_ctx_t *ctx, const char *s, st
 			ctx->s = s+1;
 			return REG_OK;
 		}
+		/* snarl: XPath's class subtraction, [a-z-[aeiou]], is not
+		   implemented; read as POSIX it would be a range ending at [. */
+		if (*s == '-' && s != start && s[1] == '[')
+			return REG_ESUBTRACT;
+		/* snarl: in XPath a backslash starts an escape inside a bracket
+		   expression too. A multi-character escape is a whole term. */
+		if (*s == '\\' && xpath_single_escape(s[1]) < 0) {
+			reg_errcode_t err = add_class_escape(ctx, s[1], ls, neg);
+			if (err != REG_OK)
+				return err;
+			s += 2;
+			continue;
+		}
 		if (*s == '-' && s != start && s[1] != ']' &&
 		    /* extension: [a-z--@] is accepted as [a-z]|[--@] */
 		    (s[1] != '-' || s[2] == ']'))
@@ -569,11 +759,20 @@ static reg_errcode_t parse_bracket_terms(tre_parse_ctx_t *ctx, const char *s, st
 			max = TRE_CHAR_MAX;
 			s += len+2;
 		} else {
+			/* snarl: bracket_char, for XPath's single-character
+			   escapes at either end of a range; was tre_mbtowc */
+			len = bracket_char(s, &wc);
 			min = max = wc;
 			s += len;
+			/* snarl: subtraction again, after a single character:
+			   [a-z.-[aeiou]] and [A-[B]]. The check above sees
+			   only a hyphen that starts a term; this one would be
+			   taken for a range ending at [. */
+			if (*s == '-' && s[1] == '[')
+				return REG_ESUBTRACT;
 			if (*s == '-' && s[1] != ']') {
 				s++;
-				len = tre_mbtowc(&wc, s);
+				len = bracket_char(s, &wc);
 				max = wc;
 				/* XXX - Should use collation order instead of
 				   encoding values in character ranges. */
@@ -627,6 +826,7 @@ static reg_errcode_t parse_bracket(tre_parse_ctx_t *ctx, const char *s)
 	if (!ls.a)
 		return REG_ESPACE;
 	neg.len = 0;
+	neg.escapes = 0; /* snarl */
 	neg.negate = *s == '^';
 	if (neg.negate)
 		s++;
@@ -691,13 +891,25 @@ static reg_errcode_t parse_bracket(tre_parse_ctx_t *ctx, const char *s)
 			negmin = max + 1;
 		}
 		lit->position = ctx->position;
-		lit->neg_classes = nc;
+		/* snarl: only a non-matching list shares its negated classes;
+		   in a matching list a literal keeps its own (\D, \W) */
+		if (neg.negate)
+			lit->neg_classes = nc;
 		n = tre_ast_new_node(ctx->mem, LITERAL, lit);
 		node = tre_ast_new_union(ctx->mem, node, n);
 		if (!node) {
 			err = REG_ESPACE;
 			break;
 		}
+	}
+	/* snarl: a non-matching list that excludes every character, [^\s\S],
+	   leaves no range at all. It matches nothing: a literal past the last
+	   code point says so. Without XPath's class escapes no pattern could
+	   exclude code point 0, so the loop always left a node. */
+	if (err == REG_OK && !node) {
+		node = tre_ast_new_literal(ctx->mem, TRE_CHAR_MAX+1, TRE_CHAR_MAX+1, ctx->position);
+		if (!node)
+			err = REG_ESPACE;
 	}
 
 parse_bracket_done:
@@ -807,6 +1019,24 @@ static reg_errcode_t parse_atom(tre_parse_ctx_t *ctx, const char *s)
 			ctx->s = s+2;
 			return err;
 		}
+		/* snarl: in an ERE only XPath's escapes are accepted. The
+		   extensions below (\b, \B, \<, \>, \xHH) are not XPath, a
+		   back-reference and \p{...} are XPath this engine lacks, and
+		   an unknown escape was read as the bare character, so that
+		   \i matched "i". */
+		if (ere) {
+			int c = xpath_single_escape(s[1]);
+			if (c >= 0) {
+				node = tre_ast_new_literal(ctx->mem, c, c, ctx->position++);
+				s += 2;
+				break;
+			}
+			if ((unsigned)s[1]-'1' < 9)
+				return REG_EBACKREF;
+			if (s[1] == 'p' || s[1] == 'P')
+				return REG_ECATEGORY;
+			return REG_EESCAPE;
+		}
 		/* extensions: \b, \B, \<, \>, \xHH \x{HHHH} */
 		switch (*++s) {
 		case 0:
@@ -883,6 +1113,20 @@ static reg_errcode_t parse_atom(tre_parse_ctx_t *ctx, const char *s)
 				node = tre_ast_new_union(ctx->mem, tmp1, tmp2);
 			else
 				node = 0;
+		} else if (!(ctx->cflags & REG_DOTALL)) {
+			/* snarl: XPath's dot matches any character but \n and
+			   \r, unless the s flag (REG_DOTALL) is given */
+			tre_ast_node_t *tmp1, *tmp2, *tmp3;
+			tmp1 = tre_ast_new_literal(ctx->mem, 0, '\n'-1, ctx->position);
+			tmp2 = tre_ast_new_literal(ctx->mem, '\n'+1, '\r'-1, ctx->position);
+			tmp3 = tre_ast_new_literal(ctx->mem, '\r'+1, TRE_CHAR_MAX, ctx->position);
+			ctx->position++;
+			if (tmp1 && tmp2 && tmp3)
+				node = tre_ast_new_union(ctx->mem, tmp1, tmp2);
+			else
+				node = 0;
+			if (node)
+				node = tre_ast_new_union(ctx->mem, node, tmp3);
 		} else {
 			node = tre_ast_new_literal(ctx->mem, 0, TRE_CHAR_MAX, ctx->position++);
 		}
@@ -902,6 +1146,14 @@ static reg_errcode_t parse_atom(tre_parse_ctx_t *ctx, const char *s)
 		node = tre_ast_new_literal(ctx->mem, ASSERTION, ASSERT_AT_EOL, -1);
 		s++;
 		break;
+	case ')':
+		/* snarl: tre_parse closes a group before it gets here, so in an
+		   ERE this ) closes nothing. POSIX leaves that undefined and
+		   this engine matched a literal ")"; XPath and every other
+		   dialect call it an error. */
+		if (ere)
+			return REG_EPAREN;
+		goto parse_literal;
 	case '*':
 	case '{':
 	case '+':
@@ -979,6 +1231,10 @@ static reg_errcode_t tre_parse(tre_parse_ctx_t *ctx)
 			 * backreferences. Before this, (? was REG_BADRPT. */
 			else if (s[0] == '?' && s[1] == ':')
 				s += 2;
+			/* snarl: no other (?...) is XPath: inline flags (?i),
+			   lookaround and named groups belong to other dialects */
+			else if (s[0] == '?')
+				return REG_EGROUP;
 			depth++;
 			nbranch = nunion = 0;
 			ctx->start = s;
@@ -1041,6 +1297,18 @@ static reg_errcode_t tre_parse(tre_parse_ctx_t *ctx)
 				ctx->n = tre_ast_new_iter(ctx->mem, ctx->n, min, max, 0);
 			if (!ctx->n)
 				return REG_ESPACE;
+			/* snarl: XPath's reluctant quantifiers, a+? and a{2,3}?.
+			   The answer is a yes or a no, which reluctance cannot
+			   change, so the ? is dropped; it used to be a second
+			   quantifier, making a+? mean (a+)?. Any other
+			   quantifier on a quantifier is not XPath, and in
+			   other dialects a++ is possessive, not (a+)+. */
+			if (ere) {
+				if (*s == '?')
+					s++;
+				if (*s == '*' || *s == '+' || *s == '?' || *s == '{')
+					return REG_BADRPT;
+			}
 		}
 
 		nbranch = tre_ast_new_catenation(ctx->mem, nbranch, ctx->n);

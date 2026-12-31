@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# A word boundary is not XPath syntax. It is an engine error; the engine used
+# to accept \b, and read an unknown escape such as \i as the bare letter.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "\\bword\\b" ] .
+
+ex:t a ex:T ; ex:code "a word" .

@@ -21,15 +21,16 @@
   (const EX_FOCUS String "http://example.org/focus")
   (const EX_SHAPE String "http://example.org/Shape1")
 
-  ;; Portable POSIX ERE matcher (musl's TRE engine, vendored in vendor/regex)
+  ;; Portable regex matcher (musl's TRE engine, vendored in vendor/regex and
+  ;; changed there to read XPath's syntax where it differs from POSIX ERE)
   ;; rather than the system <regex.h>, which Windows does not have.
   ;; 1 = match, 0 = no match, -REG_* (tre_regex.h) = the pattern does not
-  ;; compile.
+  ;; compile. flags adds SNARL_REGEX_ICASE (1) and SNARL_REGEX_DOTALL (2).
   (ffi "snarl_regex.h"
     (snarl-regex-match ((pattern (Ptr Char)) (pattern-len U64)
                         (input (Ptr Char)) (input-len U64)) Int)
     (snarl-regex-match-flags ((pattern (Ptr Char)) (pattern-len U64)
-                              (input (Ptr Char)) (input-len U64) (ignore-case Int)) Int))
+                              (input (Ptr Char)) (input-len U64) (flags Int)) Int))
 
   (export
     check-min-length
@@ -90,7 +91,7 @@
   ;; ============================================================
 
   (fn pattern-flags-supported ((flags String))
-    (@intent "True if every sh:flags character is one snarl implements: i (ignore case) and s (dot matches a newline, which this engine's dot always does). m, x and q are not implemented, and matching without them would give wrong results, so the engine rejects them.")
+    (@intent "True if every sh:flags character is one snarl implements: i (ignore case) and s (the dot also matches a newline and a carriage return). m, x and q are not implemented, and matching without them would give wrong results, so the engine rejects them.")
     (@spec ((String) -> Bool))
     (@pure)
     (@example ("") -> true)
@@ -108,31 +109,49 @@
         (set! i (+ i 1)))
       ok))
 
+  (fn regex-engine-flags ((flags String))
+    (@intent "The regex engine's flag bits for an sh:flags string: 1 (SNARL_REGEX_ICASE) for i, 2 (SNARL_REGEX_DOTALL) for s")
+    (@spec ((String) -> Int))
+    (@pure)
+    (@post (and (>= $result 0) (<= $result 3)))
+    (@example ("") -> 0)
+    (@example ("i") -> 1)
+    (@example ("s") -> 2)
+    (@example ("si") -> 3)
+    (+ (if (contains flags "i") 1 0)
+       (if (contains flags "s") 2 0)))
+
   (fn regex-match-ffi ((pattern String) (flags String) (input String))
-    (@intent "Match input against POSIX extended regex pattern, ignoring case if flags has an i")
+    (@intent "Match input against a regex pattern anywhere in it, as XPath's fn:matches does: ignoring case if flags has an i, the dot matching a newline and a carriage return only if it has an s")
     (@spec ((String String String) -> Bool))
     (@alloc none)
+    (@example ("^a.b$" "" "a\nb") -> false)
+    (@example ("^a.b$" "s" "a\nb") -> true)
+    (@example ("^[\\d]+$" "" "42") -> true)
+    (@example ("^a+?$" "" "aaa") -> true)
+    (@example ("^AB$" "i" "ab") -> true)
     ;; Strings go by length: snarl-regex-match makes its own NUL-terminated
     ;; copies, since a SLOP string need not be terminated. A pattern that does
     ;; not compile (negative) matches nothing; validation never gets here with
     ;; one, since the engine rejects it up front (pattern-compile-error).
     (== (snarl-regex-match-flags (cast (Ptr Char) (. pattern data)) (cast U64 (. pattern len))
                                  (cast (Ptr Char) (. input data)) (cast U64 (. input len))
-                                 (if (contains flags "i") 1 0))
+                                 (regex-engine-flags flags))
         1))
 
   (fn regcomp-error-name ((arena Arena) (code Int))
-    (@intent "Name a regcomp error code (tre_regex.h REG_*), for error messages")
+    (@intent "Name a regcomp error code (tre_regex.h REG_*), for error messages. The codes that are snarl's own (XPath syntax the engine lacks, and syntax of other regex dialects) say what was refused, since the name alone would be new to the reader.")
     (@spec ((Arena Int) -> String))
     (@alloc arena)
     (@example (arena 8) -> "REG_EPAREN")
     (@example (arena 13) -> "REG_BADRPT")
+    (@example (arena 14) -> "REG_EBACKREF: back-references are not supported")
     (@example (arena 99) -> "REG_99")
     (cond
       ((== code 2) "REG_BADPAT")
       ((== code 3) "REG_ECOLLATE")
       ((== code 4) "REG_ECTYPE")
-      ((== code 5) "REG_EESCAPE")
+      ((== code 5) "REG_EESCAPE: a backslash escape that XPath regular expressions do not have")
       ((== code 6) "REG_ESUBREG")
       ((== code 7) "REG_EBRACK")
       ((== code 8) "REG_EPAREN")
@@ -141,6 +160,11 @@
       ((== code 11) "REG_ERANGE")
       ((== code 12) "REG_ESPACE")
       ((== code 13) "REG_BADRPT")
+      ((== code 14) "REG_EBACKREF: back-references are not supported")
+      ((== code 15) "REG_ECATEGORY: \\p{...} and \\P{...} are not supported")
+      ((== code 16) "REG_ESUBTRACT: character class subtraction is not supported")
+      ((== code 17) "REG_EGROUP: of the (?...) groups only (?:...) is supported; flags go in sh:flags")
+      ((== code 18) "REG_ENEGCLASS: \\D and \\W are not supported inside a negated class")
       (else (string-concat arena "REG_" (int-to-string arena code)))))
 
   (fn pattern-compile-error ((arena Arena) (pattern String))
@@ -150,6 +174,8 @@
     (@example (arena "^[a-z]+$") -> (none))
     (@example (arena "^(?:a|b)$") -> (none))
     (@example (arena "^(ab$") -> (some "REG_EPAREN"))
+    (@example (arena "^[\\w-]+\\.[a-z]{2,}?$") -> (none))
+    (@example (arena "^(a)\\1$") -> (some "REG_EBACKREF: back-references are not supported"))
     ;; Matching the empty input (any pointer, length 0) compiles the pattern
     ;; first, and a compile failure is reported before any matching.
     (let ((rc (snarl-regex-match (cast (Ptr Char) (. pattern data)) (cast U64 (. pattern len))

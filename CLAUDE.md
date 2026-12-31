@@ -94,7 +94,11 @@ Three things that are easy to get wrong:
 
 `sh:pattern` matches through `vendor/regex` (`ffi "snarl_regex.h"` in
 `string.slop`), never the system `<regex.h>`, which Windows lacks. The
-Makefile, `make crate-vendor` and `rust/build.rs` all compile it in.
+Makefile, `make crate-vendor` and `rust/build.rs` all compile it in. It is a
+POSIX engine whose parser is changed to read XPath syntax (escapes inside
+classes, `\i`/`\c`, reluctant quantifiers, the dot and newlines); XPath
+features it lacks and other dialects' syntax are compile errors, never a
+different match. The changes are listed in `vendor/regex/README.md`.
 
 Windows support is **preliminary**: build under MSYS2 MINGW64 with gcc (`make`
 appends `.exe`); the crate builds for MSVC with clang-cl. CI runs both

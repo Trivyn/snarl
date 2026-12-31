@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# An inline flag group is not XPath syntax (flags go in sh:flags): an engine
+# error that says so.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "(?i)abc" ] .
+
+ex:t a ex:T ; ex:code "ABC" .

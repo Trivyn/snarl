@@ -1,0 +1,13 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# Class subtraction after a single character rather than a range. Read as
+# POSIX, ".-[" is a range from "." to "[", and the pattern compiled to
+# something else: "xyz" failed it and "e]" passed. An engine error like any
+# other subtraction.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "^[a-z.-[aeiou]]+$" ] .
+
+ex:t a ex:T ; ex:code "xyz" .

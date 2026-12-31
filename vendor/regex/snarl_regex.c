@@ -28,7 +28,7 @@ int64_t snarl_regex_match(const char *pattern, size_t pattern_len,
 
 int64_t snarl_regex_match_flags(const char *pattern, size_t pattern_len,
                                 const char *input, size_t input_len,
-                                int64_t ignore_case)
+                                int64_t flags)
 {
     char *pat = terminated_copy(pattern, pattern_len);
     char *str = terminated_copy(input, input_len);
@@ -40,7 +40,9 @@ int64_t snarl_regex_match_flags(const char *pattern, size_t pattern_len,
         free(str);
         return -REG_ESPACE;
     }
-    rc = regcomp(&re, pat, REG_EXTENDED | REG_NOSUB | (ignore_case ? REG_ICASE : 0));
+    rc = regcomp(&re, pat, REG_EXTENDED | REG_NOSUB
+                           | (flags & SNARL_REGEX_ICASE ? REG_ICASE : 0)
+                           | (flags & SNARL_REGEX_DOTALL ? REG_DOTALL : 0));
     free(pat);
     if (rc != REG_OK) {
         free(str);

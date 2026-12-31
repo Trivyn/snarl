@@ -8,6 +8,7 @@ slop_string snarl_string_term_string_value(slop_rdf_rdf_Term t);
 slop_string snarl_string_term_lang(slop_rdf_rdf_Term t);
 uint8_t snarl_string_term_is_literal(slop_rdf_rdf_Term t);
 uint8_t snarl_string_pattern_flags_supported(slop_string flags);
+int64_t snarl_string_regex_engine_flags(slop_string flags);
 uint8_t snarl_string_regex_match_ffi(slop_string pattern, slop_string flags, slop_string input);
 slop_string snarl_string_regcomp_error_name(slop_arena* arena, int64_t code);
 slop_option_string snarl_string_pattern_compile_error(slop_arena* arena, slop_string pattern);
@@ -103,7 +104,7 @@ uint8_t snarl_string_pattern_flags_supported(slop_string flags) {
         __auto_type len = string_len(flags);
         while (i < len) {
             {
-                __auto_type c = std_strlib_char_at(flags, SLOP_RANGE(int64_t, i, 1, 0, 0, 0, "(Int 0 ..) at string.slop:105:33"));
+                __auto_type c = std_strlib_char_at(flags, SLOP_RANGE(int64_t, i, 1, 0, 0, 0, "(Int 0 ..) at string.slop:106:33"));
                 if ((c != 105) && (c != 115)) {
                     ok = 0;
                 }
@@ -114,8 +115,17 @@ uint8_t snarl_string_pattern_flags_supported(slop_string flags) {
     }
 }
 
+int64_t snarl_string_regex_engine_flags(slop_string flags) {
+    int64_t _retval = {0};
+    _retval = (((std_strlib_contains(flags, SLOP_STR("i"))) ? 1 : 0) + ((std_strlib_contains(flags, SLOP_STR("s"))) ? 2 : 0));
+    goto _slop_post;
+    _slop_post: ;
+    SLOP_POST((((_retval >= 0) && (_retval <= 3))), "(and (>= $result 0) (<= $result 3))");
+    return _retval;
+}
+
 uint8_t snarl_string_regex_match_ffi(slop_string pattern, slop_string flags, slop_string input) {
-    return (snarl_regex_match_flags(((char*)(pattern.data)), ((uint64_t)(pattern.len)), ((char*)(input.data)), ((uint64_t)(input.len)), ((std_strlib_contains(flags, SLOP_STR("i"))) ? 1 : 0)) == 1);
+    return (snarl_regex_match_flags(((char*)(pattern.data)), ((uint64_t)(pattern.len)), ((char*)(input.data)), ((uint64_t)(input.len)), snarl_string_regex_engine_flags(flags)) == 1);
 }
 
 slop_string snarl_string_regcomp_error_name(slop_arena* arena, int64_t code) {
@@ -126,7 +136,7 @@ slop_string snarl_string_regcomp_error_name(slop_arena* arena, int64_t code) {
     } else if (code == 4) {
         return SLOP_STR("REG_ECTYPE");
     } else if (code == 5) {
-        return SLOP_STR("REG_EESCAPE");
+        return SLOP_STR("REG_EESCAPE: a backslash escape that XPath regular expressions do not have");
     } else if (code == 6) {
         return SLOP_STR("REG_ESUBREG");
     } else if (code == 7) {
@@ -143,6 +153,16 @@ slop_string snarl_string_regcomp_error_name(slop_arena* arena, int64_t code) {
         return SLOP_STR("REG_ESPACE");
     } else if (code == 13) {
         return SLOP_STR("REG_BADRPT");
+    } else if (code == 14) {
+        return SLOP_STR("REG_EBACKREF: back-references are not supported");
+    } else if (code == 15) {
+        return SLOP_STR("REG_ECATEGORY: \\p{...} and \\P{...} are not supported");
+    } else if (code == 16) {
+        return SLOP_STR("REG_ESUBTRACT: character class subtraction is not supported");
+    } else if (code == 17) {
+        return SLOP_STR("REG_EGROUP: of the (?...) groups only (?:...) is supported; flags go in sh:flags");
+    } else if (code == 18) {
+        return SLOP_STR("REG_ENEGCLASS: \\D and \\W are not supported inside a negated class");
     } else {
         return string_concat(arena, SLOP_STR("REG_"), int_to_string(arena, code));
     }
@@ -167,7 +187,7 @@ int64_t snarl_string_string_char_count(slop_string s) {
         __auto_type len = string_len(s);
         while (i < len) {
             {
-                __auto_type c = std_strlib_char_at(s, SLOP_RANGE(int64_t, i, 1, 0, 0, 0, "(Int 0 ..) at string.slop:180:29"));
+                __auto_type c = std_strlib_char_at(s, SLOP_RANGE(int64_t, i, 1, 0, 0, 0, "(Int 0 ..) at string.slop:206:29"));
                 if ((c < 128) || (c > 191)) {
                     n = (n + 1);
                 }

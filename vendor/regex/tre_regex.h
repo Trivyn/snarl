@@ -41,6 +41,9 @@ typedef struct {
 #define REG_ICASE       2
 #define REG_NEWLINE     4
 #define REG_NOSUB       8
+/* snarl: the dot also matches \n and \r, the "s" flag of XPath's
+   fn:matches. Without it the dot matches neither, as XPath's does not. */
+#define REG_DOTALL      16
 
 #define REG_NOTBOL      1
 #define REG_NOTEOL      2
@@ -59,6 +62,14 @@ typedef struct {
 #define REG_ERANGE      11
 #define REG_ESPACE      12
 #define REG_BADRPT      13
+/* snarl: XPath syntax this engine does not implement, and syntax of other
+   regex dialects that XPath does not have. Each is refused by name rather
+   than matched as something else. */
+#define REG_EBACKREF    14 /* a back-reference, \1 to \9 */
+#define REG_ECATEGORY   15 /* \p{...} or \P{...} */
+#define REG_ESUBTRACT   16 /* character class subtraction, [a-z-[aeiou]] */
+#define REG_EGROUP      17 /* (?...) other than (?:...) */
+#define REG_ENEGCLASS   18 /* \D or \W inside a negated class, [^\D] */
 
 #define REG_ENOSYS      -1
 

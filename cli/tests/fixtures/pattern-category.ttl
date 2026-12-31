@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# A \p{...} character category is XPath syntax snarl does not implement: an
+# engine error that says so.
+
+ex:S a sh:NodeShape ;
+    sh:targetClass ex:T ;
+    sh:property [ sh:path ex:code ; sh:pattern "^\\p{L}+$" ] .
+
+ex:t a ex:T ; ex:code "abc" .
